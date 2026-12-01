@@ -953,7 +953,13 @@ TABS.pid_tuning.initialize = function(callback) {
 
         // The notch cutoff must be smaller than the notch frecuency
         function adjustNotchCutoff(frequencyName, cutoffName) {
-            var frecuency = parseInt($(".pid_filter input[name='" + frequencyName + "']").val());
+            var frequencyInput = $(".pid_filter input[name='" + frequencyName + "']");
+            var frecuency = parseInt(frequencyInput.val());
+            // this handler runs before the generic number clamp in main.js, so bound the typed value by the field's own max here
+            var frequencyMax = parseFloat(frequencyInput.attr("max"));
+            if (frecuency > frequencyMax) {
+                frecuency = frequencyMax;
+            }
             var cutoff = parseInt($(".pid_filter input[name='" + cutoffName + "']").val());
 
             // Change the max and refresh the value if needed
