@@ -2615,7 +2615,8 @@ TABS.pid_tuning.initialize = function(callback) {
                     // Re-read the board so the toggles and fields show what was stored (a typed 0 in a
                     // notch frequency turns its toggle off). Not after a reboot save: the tab reloads then.
                     //MSP 1.51 Experimental - Preset Dynamic_Filter toggle
-                    if (dynamicFilterWasModded || save_and_reboot !== true) {
+                    // Skip when the user switched tabs during the save: refresh() would run the other tab's cleanup.
+                    if ((dynamicFilterWasModded || save_and_reboot !== true) && GUI.active_tab === 'pid_tuning') {
                         // Defer outside the Bluebird promise handler to avoid
                         // "promise created in handler but not returned" warning.
                         // Call refresh() directly instead of triggering DOM click
