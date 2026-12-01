@@ -411,6 +411,19 @@ GUI_control.prototype.initTooltips = function () {
     }
 };
 
+// jBox (getContent 'title') copies the title attribute into the element's jBox-getContent data when it attaches,
+// removes the attribute, and shows the copy from then on. After a language change i18n.localizePage(true) writes
+// the translated title back to the attribute, but the open popup keeps the old copy. Replace the copy for every
+// element that already has a tooltip. Tab tooltips are rebuilt on each tab load; the status bar icons are not.
+GUI_control.prototype.refreshTooltipText = function () {
+    $('.cf_tip[title]').each(function () {
+        const element = $(this);
+        if (element.data('jBox-getContent') !== undefined) {
+            element.data('jBox-getContent', element.attr('title')).removeAttr('title');
+        }
+    });
+};
+
 // Closes and destroys every tooltip made by initTooltips(), including a popup that is open or still waiting
 // for its open delay. destroy() alone does not cancel a pending open timer.
 GUI_control.prototype.destroyTooltips = function () {
