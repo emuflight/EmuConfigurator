@@ -3,6 +3,13 @@
     //MSP 1.51 Experimental - Preset Dynamic_Filter toggle
     var dynamicFilterWasModded = false;
     var existingEepromFeatureBitMask;
+    function resetDynamicFilterMod() {
+        if (dynamicFilterWasModded) {
+            //reset it for next round
+            dynamicFilterWasModded = false;
+            FEATURE_CONFIG.features.setMask(existingEepromFeatureBitMask);
+        }
+    }
     //end MSP 1.51 Experimental - Preset Dynamic_Filter toggle
 
 TABS.pid_tuning = {
@@ -2627,6 +2634,7 @@ TABS.pid_tuning.initialize = function(callback) {
                         setTimeout(function() {
                             // Skip when the user switched tabs: refresh() would run the other tab's cleanup.
                             if (GUI.active_tab !== 'pid_tuning') {
+                                resetDynamicFilterMod();
                                 return;
                             }
                             self.refresh(function() {
@@ -2785,11 +2793,7 @@ TABS.pid_tuning.refresh = function(callback) {
     var self = this;
     GUI.tab_switch_cleanup(function() {
         //MSP 1.51 Experimental - Preset Dynamic_Filter toggle
-        if (dynamicFilterWasModded) {
-            //reset it for next round
-            dynamicFilterWasModded = false;
-            FEATURE_CONFIG.features.setMask(existingEepromFeatureBitMask);
-        }
+        resetDynamicFilterMod();
         //end MSP 1.51 Experimental - Preset Dynamic_Filter toggle
         // this can fire from a protected save's deferred refresh after the user has switched
         // tabs, so only reload pid_tuning's own DOM if it's still the active tab
