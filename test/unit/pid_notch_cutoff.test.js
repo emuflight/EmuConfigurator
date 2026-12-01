@@ -36,9 +36,9 @@ function loadAdjust() {
     return { adjust: ctx.adjust, inputs };
 }
 
-function setup(freq, cutoff) {
+function setup(freq, cutoff, fMin = '0') {
     const { adjust, inputs } = loadAdjust();
-    inputs.f = { value: String(freq), min: '1', max: '16000' };
+    inputs.f = { value: String(freq), min: fMin, max: '16000' };
     inputs.c = { value: String(cutoff), min: '0', max: '16000' };
     adjust('f', 'c');
     return inputs;
@@ -63,4 +63,16 @@ test('adversarial: typed frequency 70000 keeps the cutoff max inside the u16 fie
     assert.ok(parseFloat(inputs.c.max) <= parseFloat(inputs.f.max), 'cutoff max above frequency max');
     assert.ok(parseFloat(inputs.c.value) <= U16_MAX);
     assert.strictEqual(inputs.c.max, '15999');
+});
+
+test('adversarial: typed negative frequency keeps the cutoff max and value at 0 or above', () => {
+    const inputs = setup(-5, 100);
+    assert.strictEqual(inputs.c.max, '0');
+    assert.strictEqual(inputs.c.value, '0');
+});
+
+test('frequency below a field min of 1 is raised to 1, so the cutoff max is 0', () => {
+    const inputs = setup(0, 5, '1');
+    assert.strictEqual(inputs.c.max, '0');
+    assert.strictEqual(inputs.c.value, '0');
 });
