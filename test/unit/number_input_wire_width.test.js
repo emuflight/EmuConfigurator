@@ -8,7 +8,7 @@ const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
 const { ROOT } = require('./harness');
-const { numberInputs, stripNonMarkup } = require('./html_inputs');
+const { numberInputs, stripNonMarkup, decodeEntities } = require('./html_inputs');
 
 const U8 = [0, 255];
 const U16 = [0, 65535];
@@ -107,7 +107,7 @@ function tabInputs(tab) {
     // lenient count, independent of the tag parser: every chunk that starts at "<input" and runs to the
     // next "<" must contain type=number in any quoting or spacing (a ">" inside a value does not end it)
     const lenient = stripNonMarkup(html).split(/<input\b/i).slice(1)
-        .filter((chunk) => /\btype\s*=\s*["']?number/i.test(chunk.split('<')[0])).length;
+        .filter((chunk) => /\btype\s*=\s*["']?number/i.test(decodeEntities(chunk.split('<')[0]))).length;
     return { inputs: numberInputs(html), lenient };
 }
 

@@ -63,3 +63,8 @@ test('adversarial: a quoted ">" before type does not hide the input', () => {
     assert.deepStrictEqual(numberInputs('<input title="a > b" type="number" name="a" max="4">'),
         [{ name: 'a', min: null, max: '4' }]);
 });
+
+test('adversarial: "<!--" inside a script string does not swallow the input after it', () => {
+    const html = '<script>const marker = "<!--";</script>\n<input type="number" name="a" max="9">\n<!-- ordinary comment -->';
+    assert.deepStrictEqual(numberInputs(html), [{ name: 'a', min: null, max: '9' }]);
+});

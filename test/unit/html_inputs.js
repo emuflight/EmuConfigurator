@@ -15,7 +15,8 @@ function decodeEntities(value) {
 }
 
 function stripNonMarkup(html) {
-    return html.replace(/<!--[\s\S]*?-->/g, '').replace(/<script\b[\s\S]*?<\/script\s*>/gi, '');
+    // one pass: the leftmost opener wins, so "<!--" inside a script string is not a comment
+    return html.replace(/<!--[\s\S]*?-->|<script\b[\s\S]*?<\/script\s*>/gi, '');
 }
 
 function parseAttributes(tag) {
@@ -43,4 +44,4 @@ function numberInputs(html) {
     return result;
 }
 
-module.exports = { numberInputs, parseAttributes, stripNonMarkup };
+module.exports = { numberInputs, parseAttributes, stripNonMarkup, decodeEntities };
