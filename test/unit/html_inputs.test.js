@@ -47,3 +47,19 @@ test('adversarial: other input types and a type text value "number" are skipped'
         '<input type="numberx" name="d"><input type="number" name="e" max="1">';
     assert.deepStrictEqual(numberInputs(html), [{ name: 'e', min: null, max: '1' }]);
 });
+
+test('adversarial: numeric character reference in the type value is decoded', () => {
+    assert.deepStrictEqual(numberInputs('<input type="n&#117;mber" name="a" max="2">'), [{ name: 'a', min: null, max: '2' }]);
+    assert.deepStrictEqual(numberInputs('<input type="n&#x75;mber" name="b">'), [{ name: 'b', min: null, max: null }]);
+});
+
+test('adversarial: inputs inside comments and script blocks are ignored', () => {
+    const html = '<!-- <input type="number" name="a"> --><script>var s = \'<input type="number" name="b">\';</script>' +
+        '<input type="number" name="c">';
+    assert.deepStrictEqual(numberInputs(html), [{ name: 'c', min: null, max: null }]);
+});
+
+test('adversarial: a quoted ">" before type does not hide the input', () => {
+    assert.deepStrictEqual(numberInputs('<input title="a > b" type="number" name="a" max="4">'),
+        [{ name: 'a', min: null, max: '4' }]);
+});

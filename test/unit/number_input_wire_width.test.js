@@ -8,7 +8,7 @@ const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
 const { ROOT } = require('./harness');
-const { numberInputs } = require('./html_inputs');
+const { numberInputs, stripNonMarkup } = require('./html_inputs');
 
 const U8 = [0, 255];
 const U16 = [0, 65535];
@@ -104,8 +104,10 @@ const WIRE = {
 
 function tabInputs(tab) {
     const html = fs.readFileSync(path.join(ROOT, 'src', 'tabs', tab + '.html'), 'utf8');
-    // lenient count: any <input> with type=number, whatever the quoting or spacing
-    const lenient = (html.match(/<input\b[^>]*\btype\s*=\s*["']?number/gi) || []).length;
+    // lenient count, independent of the tag parser: every chunk that starts at "<input" and runs to the
+    // next "<" must contain type=number in any quoting or spacing (a ">" inside a value does not end it)
+    const lenient = stripNonMarkup(html).split(/<input\b/i).slice(1)
+        .filter((chunk) => /\btype\s*=\s*["']?number/i.test(chunk.split('<')[0])).length;
     return { inputs: numberInputs(html), lenient };
 }
 

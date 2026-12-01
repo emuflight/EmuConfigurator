@@ -1,10 +1,22 @@
 'use strict';
-// Reads <input> tags from HTML text. Tolerates spaces around "=", single, double
+// Reads <input> tags from HTML text. Skips comments and script blocks, decodes
+// numeric character references in attribute values (type="n&#117;mber"). Tolerates spaces around "=", single, double
 // or no quotes, any attribute order and case, and tags that span several lines.
 // Attribute names match whole: data-min is not min.
 
 const TAG = /<input\b(?:[^>"']|"[^"]*"|'[^']*')*>/gi;
 const ATTR = /([^\s"'<>\/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?/g;
+
+function decodeEntities(value) {
+    return value.replace(/&#(x[0-9a-f]+|\d+);/gi, (all, code) => {
+        const n = code[0].toLowerCase() === 'x' ? parseInt(code.slice(1), 16) : parseInt(code, 10);
+        return n >= 0 && n <= 0x10FFFF ? String.fromCodePoint(n) : all;
+    });
+}
+
+function stripNonMarkup(html) {
+    return html.replace(/<!--[\s\S]*?-->/g, '').replace(/<script\b[\s\S]*?<\/script\s*>/gi, '');
+}
 
 function parseAttributes(tag) {
     const attrs = {};
@@ -12,7 +24,8 @@ function parseAttributes(tag) {
     for (const m of body.matchAll(ATTR)) {
         const name = m[1].toLowerCase();
         if (!(name in attrs)) {
-            attrs[name] = m[2] !== undefined ? m[2] : m[3] !== undefined ? m[3] : m[4] !== undefined ? m[4] : '';
+            const raw = m[2] !== undefined ? m[2] : m[3] !== undefined ? m[3] : m[4] !== undefined ? m[4] : '';
+            attrs[name] = decodeEntities(raw);
         }
     }
     return attrs;
@@ -21,7 +34,7 @@ function parseAttributes(tag) {
 // -> [{ name, min, max }] for every input of type number; absent attributes are null
 function numberInputs(html) {
     const result = [];
-    for (const m of html.matchAll(TAG)) {
+    for (const m of stripNonMarkup(html).matchAll(TAG)) {
         const attrs = parseAttributes(m[0]);
         if (attrs.type === undefined || attrs.type.trim().toLowerCase() !== 'number') { continue; }
         const get = (n) => (n in attrs ? attrs[n] : null);
@@ -30,4 +43,4 @@ function numberInputs(html) {
     return result;
 }
 
-module.exports = { numberInputs, parseAttributes };
+module.exports = { numberInputs, parseAttributes, stripNonMarkup };
