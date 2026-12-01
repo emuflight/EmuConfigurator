@@ -8,6 +8,7 @@ const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
 const { ROOT } = require('./harness');
+const { numberInputs } = require('./html_inputs');
 
 const U8 = [0, 255];
 const U16 = [0, 65535];
@@ -43,22 +44,76 @@ const WIRE = {
         '3ddeadbandlow': [...U16, 1], '3ddeadbandhigh': [...U16, 1], '3dneutral': [...U16, 1],
         mag_declination: [...I16, 100],
     },
+    vtx: { vtx_frequency: [...U16, 1] },
+    // Rates-type inputs get other ranges at run time (pid_tuning.js changeRatesType):
+    // raceflight and actual stay within 2000/1000*100 = 200 and 255/100*100 = 255.
+    pid_tuning: {
+        p: [...U8, 1], i: [...U8, 1], d: [...U8, 1], f: [...U16, 1],
+        'DFyaw-number': [...U8, 1], 'feedforwardTransition-number': [...U8, 100],
+        'acroTrainerAngleLimit-number': [...U8, 1], 'throttleBoost-number': [...U8, 1],
+        'absoluteControlGain-number': [...U8, 1], 'iDecay-number': [...U8, 1],
+        'errorBoost-number': [...U16, 1], 'errorBoostLimit-number': [...U8, 1],
+        'errorBoostYaw-number': [...U16, 1], 'errorBoostLimitYaw-number': [...U8, 1],
+        'dtermBoost-number': [...U16, 1], 'dtermBoostLimit-number': [...U8, 1],
+        'featheredPids-number': [...U8, 1], 'iRelax-number': [...U8, 1], 'iRelaxYaw-number': [...U8, 1],
+        itermRelaxCutoff: [...U8, 1], itermAcceleratorGain: [...U16, 1000], itermThrottleThreshold: [...U16, 1],
+        'emuGravity-number': [...U8, 1],
+        p_angle_high: [...U8, 1], d_angle_high: [...U8, 1], p_angle_low: [...U8, 1], d_angle_low: [...U8, 1],
+        f_angle: [...U16, 1], angle_expo: [...U8, 1], angleLimit: [...U8, 1],
+        horizon_tilt_effect: [...U8, 1], horizon_transition: [...U8, 1],
+        rc_rate: [...U8, 100], roll_rate: [...U8, 100], rc_expo: [...U8, 100],
+        rc_rate_pitch: [...U8, 100], pitch_rate: [...U8, 100], rc_pitch_expo: [...U8, 100],
+        rc_rate_yaw: [...U8, 100], yaw_rate: [...U8, 100], rc_yaw_expo: [...U8, 100],
+        roll_pitch_rate: null, // pre API 1.7 only, never sent
+        'rateSensCenter-number': [...U8, 1], 'rateCorrectionCenter-number': [...U8, 1], 'rateWeightCenter-number': [...U8, 1],
+        'rateSensEnd-number': [...U8, 1], 'rateCorrectionEnd-number': [...U8, 1], 'rateWeightEnd-number': [...U8, 1],
+        'addRollToYawRc-number': [...U8, 1], 'addYawToRollRc-number': [...U8, 1],
+        tpa_P: [...U8, 100], tpa_I: [...U8, 100], tpa_D: [...U8, 100], 'tpa-breakpoint': [...U16, 1],
+        spa_P: [...U8, 1], spa_I: [...U8, 1], spa_D: [...U8, 1],
+        spaRoll_P: [...U8, 1], spaRoll_I: [...U8, 1], spaRoll_D: [...U8, 1],
+        spaPitch_P: [...U8, 1], spaPitch_I: [...U8, 1], spaPitch_D: [...U8, 1],
+        spaYaw_P: [...U8, 1], spaYaw_I: [...U8, 1], spaYaw_D: [...U8, 1],
+        throttleLimitPercent: [...U8, 1], mid: [...U8, 100], expo: [...U8, 100],
+        // API below 1.44 sends this value in a u8 slot and again in a u16 slot
+        gyroLowpassFrequency: [...U8, 1],
+        gyroLowpassFrequencyRoll: [...U16, 1], gyroLowpassFrequencyPitch: [...U16, 1], gyroLowpassFrequencyYaw: [...U16, 1],
+        gyroLowpass2Frequency: [...U16, 1], gyroLowpass2FrequencyRoll: [...U16, 1],
+        gyroLowpass2FrequencyPitch: [...U16, 1], gyroLowpass2FrequencyYaw: [...U16, 1],
+        gyroNotch1Frequency: [...U16, 1], gyroNotch1Cutoff: [...U16, 1],
+        gyroNotch2Frequency: [...U16, 1], gyroNotch2Cutoff: [...U16, 1],
+        DynamicNotchQ: [...U16, 1], DynamicNotchCount: [...U8, 1], DynamicNotchMin: [...U16, 1], DynamicNotchMax: [...U16, 1],
+        'gyroABGalpha-number': [...U16, 1], 'gyroABGboost-number': [...U16, 1], 'gyroABGhalflife-number': [...U8, 1],
+        'dtermABGalpha-number': [...U16, 1], 'dtermABGboost-number': [...U16, 1], 'dtermABGhalflife-number': [...U8, 1],
+        kalmanQCoefficient: [...U16, 1], kalmanRCoefficient: [...U16, 1],
+        imuf_roll_q: [...U16, 1], imuf_pitch_q: [...U16, 1], imuf_yaw_q: [...U16, 1], imuf_w: [...U16, 1],
+        imuf_sharpness: [...U16, 1], imuf_ptn_order: [...U16, 1],
+        imuf_roll_lpf_cutoff_hz: [...U16, 1], imuf_pitch_lpf_cutoff_hz: [...U16, 1],
+        imuf_yaw_lpf_cutoff_hz: [...U16, 1], imuf_acc_lpf_cutoff_hz: [...U16, 1],
+        smartdTermRoll: [...U8, 1], smartdTermPitch: [...U8, 1], smartdTermYaw: [...U8, 1],
+        witchcraftRoll: [...U8, 1], witchcraftPitch: [...U8, 1], witchcraftYaw: [...U8, 1],
+        dtermLowpassFrequency: [...U16, 1], dtermLowpassFrequencyRoll: [...U16, 1],
+        dtermLowpassFrequencyPitch: [...U16, 1], dtermLowpassFrequencyYaw: [...U16, 1],
+        dtermLowpass2Frequency: [...U16, 1], dtermLowpass2FrequencyRoll: [...U16, 1],
+        dtermLowpass2FrequencyPitch: [...U16, 1], dtermLowpass2FrequencyYaw: [...U16, 1],
+        dTermNotchFrequency: [...U16, 1], dTermNotchCutoff: [...U16, 1],
+        dynamicDNotchFilterNotch: [...U16, 1], yawLowpassFrequency: [...U16, 1],
+        'pidTuningTLLowOuput-number': [...U8, 1], 'pidTuningTLHighOuput-number': [...U8, 1],
+        'axisLockMultiplier-number': [...U8, 1], 'axisLockHz-number': [...U8, 1],
+    },
 };
 
-function numberInputs(tab) {
+function tabInputs(tab) {
     const html = fs.readFileSync(path.join(ROOT, 'src', 'tabs', tab + '.html'), 'utf8');
-    const result = [];
-    for (const m of html.matchAll(/<input\b[^>]*type=["']number["'][^>]*>/g)) {
-        const attr = (n) => { const a = new RegExp('\\b' + n + '=["\']([^"\']*)["\']').exec(m[0]); return a ? a[1] : null; };
-        result.push({ name: attr('name') || attr('id'), min: attr('min'), max: attr('max') });
-    }
-    return result;
+    // lenient count: any <input> with type=number, whatever the quoting or spacing
+    const lenient = (html.match(/<input\b[^>]*\btype\s*=\s*["']?number/gi) || []).length;
+    return { inputs: numberInputs(html), lenient };
 }
 
 for (const tab of Object.keys(WIRE)) {
     test(tab + ': every number input has a wire width and a range inside it', () => {
-        const inputs = numberInputs(tab);
+        const { inputs, lenient } = tabInputs(tab);
         assert.ok(inputs.length > 0);
+        assert.strictEqual(inputs.length, lenient, tab + ': parser missed a number input');
         for (const input of inputs) {
             assert.ok(input.name in WIRE[tab], tab + ': no wire width listed for ' + input.name);
             const wire = WIRE[tab][input.name];
