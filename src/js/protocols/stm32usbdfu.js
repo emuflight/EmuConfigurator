@@ -206,6 +206,7 @@ STM32DFU_protocol.prototype.claimInterface = function (interfaceNumber) {
         if (self.checkChromeError() && (GUI.operating_system !== "MacOS")) {
             console.log('Failed to claim USB device!');
             self.upload_procedure(99);
+            return;
         }
 
         console.log('Claimed interface: ' + interfaceNumber);
