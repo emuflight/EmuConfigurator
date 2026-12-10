@@ -135,11 +135,11 @@ progress[value]::-webkit-progress-value {
 .tab-gps .gps_config .gui_box {
     float: left;
     margin-bottom: 10px;
-    font-family: 'open_sanssemibold', Arial;
+    font-family: 'open_sanssemibold', Arial, sans-serif;
 }
 
 .tab-gps .gps_config .gui_box_titlebar {
-    margin-bottom: 0px;
+    margin-bottom: 0;
 }
 
 .tab-gps .gps_config .spacer_box {
@@ -149,7 +149,7 @@ progress[value]::-webkit-progress-value {
 }
 
 .tab-gps .gps_config .gui_box span {
-    font-family: 'open_sansregular', Arial;
+    font-family: 'open_sansregular', Arial, sans-serif;
     font-size: 11px;
     line-height: 19px;
     color: #4f4f4f;
@@ -199,7 +199,7 @@ progress[value]::-webkit-progress-value {
 
 .tab-gps .gps_config .number:last-child {
     margin-bottom: 0px;
-    padding-bottom: 0px;
+    padding-bottom: 0;
     border-bottom: none;
 }
 
