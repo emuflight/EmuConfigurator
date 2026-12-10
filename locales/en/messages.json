@@ -1088,6 +1088,9 @@
     "beeperARMING_GPS_FIX": {
         "message": "Beep a special tone when arming the board and GPS has fix"
     },
+    "beeperARMING_GPS_NO_FIX": {
+        "message": "Beep a special tone when arming the board and GPS has no fix"
+    },
     "beeperBAT_CRIT_LOW": {
         "message": "Longer warning beeps when battery is critically low (repeats)"
     },
@@ -1177,6 +1180,12 @@
     },
     "configurationGPSAutoConfig": {
         "message": "Auto Config"
+    },
+    "configurationGPSHomePointOnce": {
+        "message": "Set home point only once"
+    },
+    "configurationGPSUseGalileo": {
+        "message": "Use Galileo (u-blox)"
     },
     "configurationGPSHelp": {
         "message": "<strong>Note:</strong> Remember to configure a Serial Port (via Ports tab) when using GPS feature."

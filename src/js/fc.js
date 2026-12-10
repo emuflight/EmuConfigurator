@@ -233,6 +233,7 @@ var FC = {
             alt:                        0,
             speed:                      0,
             ground_course:              0,
+            dop:                        0,   // API 1.55.1, DOP * 100
             distanceToHome:             0,
             ditectionToHome:            0,
             update:                     0,
@@ -299,6 +300,8 @@ var FC = {
             ublox_sbas:                 0,
             auto_config:                0,
             auto_baud:                  0,
+            home_point_once:            0,   // API 1.55.1
+            ublox_use_galileo:          0,   // API 1.55.1
         };
 
         COMPASS_CONFIG = {

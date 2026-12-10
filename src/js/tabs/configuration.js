@@ -432,6 +432,12 @@ TABS.configuration.initialize = function (callback, scrollPosition) {
         $('input[name="gps_auto_config"]').prop('checked', GPS_CONFIG.auto_config === 1);
         $('.select.gps_auto_baud').show();
         $('.select.gps_auto_config').show();
+        if (semver.gte(CONFIG.apiVersion, "1.55.1")) {
+            $('input[name="gps_set_home_point_once"]').prop('checked', GPS_CONFIG.home_point_once === 1);
+            $('input[name="gps_ublox_use_galileo"]').prop('checked', GPS_CONFIG.ublox_use_galileo === 1);
+            $('.select.gps_set_home_point_once').show();
+            $('.select.gps_ublox_use_galileo').show();
+        }
 
         var gps_baudrate_e = $('select.gps_baudrate');
         for (var i = 0; i < gpsBaudRates.length; i++) {
@@ -794,6 +800,10 @@ TABS.configuration.initialize = function (callback, scrollPosition) {
             function save_gps_config() {
                 GPS_CONFIG.auto_baud = $('input[name="gps_auto_baud"]').is(':checked') ? 1 : 0;
                 GPS_CONFIG.auto_config = $('input[name="gps_auto_config"]').is(':checked') ? 1 : 0;
+                if (semver.gte(CONFIG.apiVersion, "1.55.1")) {
+                    GPS_CONFIG.home_point_once = $('input[name="gps_set_home_point_once"]').is(':checked') ? 1 : 0;
+                    GPS_CONFIG.ublox_use_galileo = $('input[name="gps_ublox_use_galileo"]').is(':checked') ? 1 : 0;
+                }
 
                 MSP.send_message(MSPCodes.MSP_SET_GPS_CONFIG, mspHelper.crunch(MSPCodes.MSP_SET_GPS_CONFIG), false, save_compass_config);
             }

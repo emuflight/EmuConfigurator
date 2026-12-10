@@ -145,6 +145,9 @@ MspHelper.prototype.process_data = function(dataHandler) {
                 GPS_DATA.alt = data.readU16();
                 GPS_DATA.speed = data.readU16();
                 GPS_DATA.ground_course = data.readU16();
+                if (semver.gte(CONFIG.apiVersion, "1.55.1")) {
+                    GPS_DATA.dop = data.readU16();
+                }
                 break;
             case MSPCodes.MSP_COMP_GPS:
                 GPS_DATA.distanceToHome = data.readU16();
@@ -361,6 +364,10 @@ MspHelper.prototype.process_data = function(dataHandler) {
                 GPS_CONFIG.ublox_sbas = data.readU8();
                 GPS_CONFIG.auto_config = data.readU8();
                 GPS_CONFIG.auto_baud = data.readU8();
+                if (semver.gte(CONFIG.apiVersion, "1.55.1")) {
+                    GPS_CONFIG.home_point_once = data.readU8();
+                    GPS_CONFIG.ublox_use_galileo = data.readU8();
+                }
                 break;
 
             case MSPCodes.MSP_GPS_RESCUE:
@@ -1548,6 +1555,10 @@ MspHelper.prototype.crunch = function(code) {
                   .push8(GPS_CONFIG.ublox_sbas)
                   .push8(GPS_CONFIG.auto_config)
                   .push8(GPS_CONFIG.auto_baud);
+            if (semver.gte(CONFIG.apiVersion, "1.55.1")) {
+                buffer.push8(GPS_CONFIG.home_point_once)
+                      .push8(GPS_CONFIG.ublox_use_galileo);
+            }
             break;
 
         case MSPCodes.MSP_SET_GPS_RESCUE:
