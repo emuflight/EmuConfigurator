@@ -65,12 +65,13 @@ TABS.gps.initialize = function (callback) {
             var count = GPS_DATA.chn.length;
             var rowCount = Math.max(count, 16);   // 16 rows are in gps.html
 
-            while (e_ss_table.length < rowCount) {
+            // bounded: a late reply can arrive after the tab and its table are gone
+            for (var n = e_ss_table.length; n > 0 && n < rowCount; n++) {
                 var last = e_ss_table.last();
                 last.after(last.clone());
-                last.removeClass('noboarder');
                 e_ss_table = $('div.GPS_signal_strength table tr:not(.titles)');
             }
+            e_ss_table.removeClass('noboarder').eq(rowCount - 1).addClass('noboarder');
 
             for (var i = 0; i < e_ss_table.length; i++) {
                 var row = e_ss_table.eq(i);

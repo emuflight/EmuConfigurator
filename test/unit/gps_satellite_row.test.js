@@ -27,3 +27,22 @@ test('unused and unknown entries show no satellite', () => {
     }
     assert.deepEqual(row(4, 0, 4), { id: 0, quality: 0, cno: 0 });
 });
+
+test('the satellite arrays follow the entry count of each reply', () => {
+    const ctx = createContext(['libraries/semver.js', 'src/js/injected_methods.js', 'src/js/msp/MSPCodes.js', 'src/js/msp/MSPHelper.js'],
+        { MSP: {}, CONFIG: { apiVersion: '1.55.1' }, GPS_DATA: { chn: [], svid: [], quality: [], cno: [] } });
+    run(ctx, `var h = new MspHelper();
+        function reply(count) {
+            var bytes = new Uint8Array(1 + 4 * count).fill(1);
+            bytes[0] = count;
+            var view = new DataView(bytes.buffer);
+            view.offset = 0;
+            view.readU8 = function () { return this.getUint8(this.offset++); };
+            h.process_data({ dataView: view, code: MSPCodes.MSP_GPS_SV_INFO, crcError: false, unsupported: false, callbacks: [] });
+        }`);
+    for (const count of [32, 4, 0, 32]) {
+        run(ctx, `reply(${count})`);
+        assert.equal(run(ctx, '[GPS_DATA.chn.length, GPS_DATA.svid.length, GPS_DATA.quality.length, GPS_DATA.cno.length].join()'),
+            [count, count, count, count].join());
+    }
+});
