@@ -62,12 +62,24 @@ TABS.gps.initialize = function (callback) {
             // Update GPS Signal Strengths
             var e_ss_table = $('div.GPS_signal_strength table tr:not(.titles)');
 
-            for (var i = 0; i < GPS_DATA.chn.length; i++) {
-                var row = e_ss_table.eq(i);
+            var count = GPS_DATA.chn.length;
+            var rowCount = Math.max(count, 16);   // 16 rows are in gps.html
 
-                $('td', row).eq(0).text(GPS_DATA.svid[i]);
-                $('td', row).eq(1).text(GPS_DATA.quality[i]);
-                $('td', row).eq(2).find('progress').val(GPS_DATA.cno[i]);
+            while (e_ss_table.length < rowCount) {
+                var last = e_ss_table.last();
+                last.after(last.clone());
+                last.removeClass('noboarder');
+                e_ss_table = $('div.GPS_signal_strength table tr:not(.titles)');
+            }
+
+            for (var i = 0; i < e_ss_table.length; i++) {
+                var row = e_ss_table.eq(i);
+                var sat = TABS.gps.satelliteRow(GPS_DATA, i);
+
+                row.toggle(i < rowCount);
+                $('td', row).eq(0).text(sat.id);
+                $('td', row).eq(1).text(sat.quality);
+                $('td', row).eq(2).find('progress').val(sat.cno);
             }
             
 
@@ -163,4 +175,21 @@ TABS.gps.initialize = function (callback) {
  
 TABS.gps.cleanup = function (callback) {
     if (callback) { callback(); }
+};
+
+// More than 16 entries means chn is a u-blox gnssId (NAV-SAT), and unused entries hold 255.
+// With 16 or fewer entries chn is a receiver channel or an index, so no constellation is shown.
+TABS.gps.satelliteRow = function (gps, i) {
+    var GNSS_LETTERS = ['G', 'S', 'E', 'B', 'I', 'Q', 'R'];
+
+    if (i >= gps.chn.length) {
+        return { id: 0, quality: 0, cno: 0 };
+    }
+    if (gps.chn.length <= 16) {
+        return { id: gps.svid[i], quality: gps.quality[i], cno: gps.cno[i] };
+    }
+    if (gps.chn[i] >= GNSS_LETTERS.length) {
+        return { id: '-', quality: '-', cno: 0 };
+    }
+    return { id: GNSS_LETTERS[gps.chn[i]] + gps.svid[i], quality: gps.quality[i], cno: gps.cno[i] };
 };

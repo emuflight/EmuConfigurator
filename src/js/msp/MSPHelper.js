@@ -539,6 +539,8 @@ MspHelper.prototype.process_data = function(dataHandler) {
             case MSPCodes.MSP_GPS_SV_INFO:
                 if (data.byteLength > 0) {
                     var numCh = data.readU8();
+                    // consumers use the array length as the entry count, so drop entries of a longer, earlier reply
+                    GPS_DATA.chn.length = GPS_DATA.svid.length = GPS_DATA.quality.length = GPS_DATA.cno.length = numCh;
 
                     for (var i = 0; i < numCh; i++) {
                         GPS_DATA.chn[i] = data.readU8();
