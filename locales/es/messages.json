@@ -2425,7 +2425,7 @@
         "message": "Rescate GPS"
     },
     "failsafeGpsRescueUnavailable": {
-        "message": "Rescate GPS no está disponible. Activa la función GPS en la pestaña Configuración."
+        "message": "Rescate GPS no está disponible. Activa la función GPS en la pestaña GPS."
     },
     "failsafeGpsRescueUnavailableProcedureSet": {
         "message": "Aviso: el procedimiento de failsafe guardado es Rescate GPS, pero el GPS está desactivado. Selecciona otro procedimiento para cambiarlo."

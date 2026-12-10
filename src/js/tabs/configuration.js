@@ -41,15 +41,7 @@ TABS.configuration.initialize = function (callback, scrollPosition) {
     }
 
     function load_motor_config() {
-        MSP.send_message(MSPCodes.MSP_MOTOR_CONFIG, false, false, load_compass_config);
-    }
-
-    function load_compass_config() {
-        MSP.send_message(MSPCodes.MSP_COMPASS_CONFIG, false, false, load_gps_config);
-    }
-
-    function load_gps_config() {
-        MSP.send_message(MSPCodes.MSP_GPS_CONFIG, false, false, load_acc_trim);
+        MSP.send_message(MSPCodes.MSP_MOTOR_CONFIG, false, false, load_acc_trim);
     }
 
     function load_acc_trim() {
@@ -395,65 +387,6 @@ TABS.configuration.initialize = function (callback, scrollPosition) {
         }
 
 
-        // generate GPS
-        var gpsProtocols = [
-            'NMEA',
-            'UBLOX'
-        ];
-
-        var gpsBaudRates = [
-            '115200',
-            '57600',
-            '38400',
-            '19200',
-            '9600'
-        ];
-
-        var gpsSbas = [
-            'Auto-detect',
-            'European EGNOS',
-            'North American WAAS',
-            'Japanese MSAS',
-            'Indian GAGAN'
-        ];
-
-        var gps_protocol_e = $('select.gps_protocol');
-        for (var i = 0; i < gpsProtocols.length; i++) {
-            gps_protocol_e.append('<option value="' + i + '">' + gpsProtocols[i] + '</option>');
-        }
-
-        gps_protocol_e.change(function () {
-            GPS_CONFIG.provider = parseInt($(this).val());
-        });
-
-        gps_protocol_e.val(GPS_CONFIG.provider);
-
-        $('input[name="gps_auto_baud"]').prop('checked', GPS_CONFIG.auto_baud === 1);
-        $('input[name="gps_auto_config"]').prop('checked', GPS_CONFIG.auto_config === 1);
-        $('.select.gps_auto_baud').show();
-        $('.select.gps_auto_config').show();
-
-        var gps_baudrate_e = $('select.gps_baudrate');
-        for (var i = 0; i < gpsBaudRates.length; i++) {
-            gps_baudrate_e.append('<option value="' + gpsBaudRates[i] + '">' + gpsBaudRates[i] + '</option>');
-        }
-
-        gps_baudrate_e.prop("disabled", true);
-        gps_baudrate_e.parent().hide();
-
-
-        var gps_ubx_sbas_e = $('select.gps_ubx_sbas');
-        for (var i = 0; i < gpsSbas.length; i++) {
-            gps_ubx_sbas_e.append('<option value="' + i + '">' + gpsSbas[i] + '</option>');
-        }
-
-        gps_ubx_sbas_e.change(function () {
-            GPS_CONFIG.ublox_sbas = parseInt($(this).val());
-        });
-
-        gps_ubx_sbas_e.val(GPS_CONFIG.ublox_sbas);
-
-
         // generate serial RX
         // The order of names must match the order of ENUM in rx/rx.h
         // https://github.com/emuflight/EmuFlight/blob/master/src/main/rx/rx.h#L55
@@ -568,7 +501,6 @@ TABS.configuration.initialize = function (callback, scrollPosition) {
         $('input[name="pitch"]').val(CONFIG.accelerometerTrims[0]);
 
         // fill magnetometer
-        $('input[name="mag_declination"]').val(COMPASS_CONFIG.mag_declination.toFixed(2));
 
         //fill motor disarm params and FC loop time
         $('input[name="autodisarmdelay"]').val(ARMING_CONFIG.auto_disarm_delay);
@@ -623,14 +555,6 @@ TABS.configuration.initialize = function (callback, scrollPosition) {
             }
         }
 
-        function checkUpdateGpsControls() {
-            if (FEATURE_CONFIG.features.isEnabled('GPS')) {
-                $('.gpsSettings').show();
-            } else {
-                $('.gpsSettings').hide();
-            }
-        }
-
         function checkUpdate3dControls() {
             if (FEATURE_CONFIG.features.isEnabled('3D')) {
                 $('._3dSettings').show();
@@ -648,10 +572,6 @@ TABS.configuration.initialize = function (callback, scrollPosition) {
             switch (element.attr('name')) {
                 case 'MOTOR_STOP':
                     checkShowDisarmDelay();
-                    break;
-
-                case 'GPS':
-                    checkUpdateGpsControls();
                     break;
 
                 case '3D':
@@ -703,7 +623,6 @@ TABS.configuration.initialize = function (callback, scrollPosition) {
         checkShowDisarmDelay();
         checkShowSerialRxBox();
         checkShowSpiRxBox();
-        checkUpdateGpsControls();
         checkUpdate3dControls();
 
         $('a.save').click(function () {
@@ -718,7 +637,6 @@ TABS.configuration.initialize = function (callback, scrollPosition) {
 
             CONFIG.accelerometerTrims[1] = parseInt($('input[name="roll"]').val());
             CONFIG.accelerometerTrims[0] = parseInt($('input[name="pitch"]').val());
-            COMPASS_CONFIG.mag_declination = parseFloat($('input[name="mag_declination"]').val());
 
             // motor disarm
             ARMING_CONFIG.auto_disarm_delay = parseInt($('input[name="autodisarmdelay"]').val());
@@ -788,18 +706,7 @@ TABS.configuration.initialize = function (callback, scrollPosition) {
             }
 
             function save_motor_config() {
-                MSP.send_message(MSPCodes.MSP_SET_MOTOR_CONFIG, mspHelper.crunch(MSPCodes.MSP_SET_MOTOR_CONFIG), false, save_gps_config);
-            }
-
-            function save_gps_config() {
-                GPS_CONFIG.auto_baud = $('input[name="gps_auto_baud"]').is(':checked') ? 1 : 0;
-                GPS_CONFIG.auto_config = $('input[name="gps_auto_config"]').is(':checked') ? 1 : 0;
-
-                MSP.send_message(MSPCodes.MSP_SET_GPS_CONFIG, mspHelper.crunch(MSPCodes.MSP_SET_GPS_CONFIG), false, save_compass_config);
-            }
-
-            function save_compass_config() {
-                MSP.send_message(MSPCodes.MSP_SET_COMPASS_CONFIG, mspHelper.crunch(MSPCodes.MSP_SET_COMPASS_CONFIG), false, save_motor_3d_config);
+                MSP.send_message(MSPCodes.MSP_SET_MOTOR_CONFIG, mspHelper.crunch(MSPCodes.MSP_SET_MOTOR_CONFIG), false, save_motor_3d_config);
             }
 
             function save_motor_3d_config() {

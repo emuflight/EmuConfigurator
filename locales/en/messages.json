@@ -1178,6 +1178,9 @@
     "configurationGPSAutoConfig": {
         "message": "Auto Config"
     },
+    "gpsPowerCycleNote": {
+        "message": "<strong>UBLOX to NMEA needs a power cycle:</strong> after you save, unplug USB and the flight battery. A u-blox receiver keeps UBLOX-only output until it loses power."
+    },
     "configurationGPSHelp": {
         "message": "<strong>Note:</strong> Remember to configure a Serial Port (via Ports tab) when using GPS feature."
     },
@@ -3458,7 +3461,7 @@
         "message": "GPS Rescue"
     },
     "failsafeGpsRescueUnavailable": {
-        "message": "GPS Rescue is unavailable. Enable the GPS feature on the Configuration tab."
+        "message": "GPS Rescue is unavailable. Enable the GPS feature on the GPS tab."
     },
     "failsafeGpsRescueUnavailableProcedureSet": {
         "message": "Warning: the stored failsafe procedure is GPS Rescue, but GPS is disabled. Select another procedure to change it."

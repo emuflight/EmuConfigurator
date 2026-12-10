@@ -12,8 +12,20 @@ TABS.gps.initialize = function (callback) {
         $('#content').load("./tabs/gps.html", process_html);
     }
 
-    MSP.send_message(MSPCodes.MSP_STATUS, false, false, load_html);
-    
+    function load_feature_config() {
+        MSP.send_message(MSPCodes.MSP_FEATURE_CONFIG, false, false, load_compass_config);
+    }
+
+    function load_compass_config() {
+        MSP.send_message(MSPCodes.MSP_COMPASS_CONFIG, false, false, load_gps_config);
+    }
+
+    function load_gps_config() {
+        MSP.send_message(MSPCodes.MSP_GPS_CONFIG, false, false, load_html);
+    }
+
+    MSP.send_message(MSPCodes.MSP_STATUS, false, false, load_feature_config);
+
     function set_online(){
         $('#connect').hide();
         $('#waiting').show();
@@ -26,8 +38,137 @@ TABS.gps.initialize = function (callback) {
         $('#loadmap').hide();
     }
     
+    function setup_settings() {
+        const GPS_PROVIDER_NMEA = 0;
+        const GPS_PROVIDER_UBLOX = 1;
+        // provider the FC booted with; a u-blox receiver keeps UBX-only output until it loses power
+        const savedProvider = GPS_CONFIG.provider;
+
+        function needsPowerCycle() {
+            return savedProvider === GPS_PROVIDER_UBLOX && GPS_CONFIG.provider === GPS_PROVIDER_NMEA;
+        }
+
+        function checkUpdateGpsControls() {
+            $('.tab-gps .gpsSettings').toggle(FEATURE_CONFIG.features.isEnabled('GPS'));
+        }
+
+        var features_e = $('.tab-gps .features');
+        FEATURE_CONFIG.features.generateElements(features_e);
+
+        $('input.feature', features_e).change(function () {
+            FEATURE_CONFIG.features.updateData($(this));
+            updateTabList(FEATURE_CONFIG.features);
+            checkUpdateGpsControls();
+        });
+
+        // generate GPS
+        var gpsProtocols = [
+            'NMEA',
+            'UBLOX'
+        ];
+
+        var gpsBaudRates = [
+            '115200',
+            '57600',
+            '38400',
+            '19200',
+            '9600'
+        ];
+
+        var gpsSbas = [
+            'Auto-detect',
+            'European EGNOS',
+            'North American WAAS',
+            'Japanese MSAS',
+            'Indian GAGAN'
+        ];
+
+        var gps_protocol_e = $('.tab-gps select.gps_protocol');
+        for (var i = 0; i < gpsProtocols.length; i++) {
+            gps_protocol_e.append('<option value="' + i + '">' + gpsProtocols[i] + '</option>');
+        }
+
+        gps_protocol_e.change(function () {
+            GPS_CONFIG.provider = parseInt($(this).val());
+        });
+
+        gps_protocol_e.val(GPS_CONFIG.provider);
+
+        $('input[name="gps_auto_baud"]').prop('checked', GPS_CONFIG.auto_baud === 1);
+        $('input[name="gps_auto_config"]').prop('checked', GPS_CONFIG.auto_config === 1);
+        $('.select.gps_auto_baud').show();
+        $('.select.gps_auto_config').show();
+
+        var gps_baudrate_e = $('.tab-gps select.gps_baudrate');
+        for (var i = 0; i < gpsBaudRates.length; i++) {
+            gps_baudrate_e.append('<option value="' + gpsBaudRates[i] + '">' + gpsBaudRates[i] + '</option>');
+        }
+
+        gps_baudrate_e.prop("disabled", true);
+        gps_baudrate_e.parent().hide();
+
+
+        var gps_ubx_sbas_e = $('.tab-gps select.gps_ubx_sbas');
+        for (var i = 0; i < gpsSbas.length; i++) {
+            gps_ubx_sbas_e.append('<option value="' + i + '">' + gpsSbas[i] + '</option>');
+        }
+
+        gps_ubx_sbas_e.change(function () {
+            GPS_CONFIG.ublox_sbas = parseInt($(this).val());
+        });
+
+        gps_ubx_sbas_e.val(GPS_CONFIG.ublox_sbas);
+
+        $('.tab-gps input[name="mag_declination"]').val(COMPASS_CONFIG.mag_declination.toFixed(2));
+        checkUpdateGpsControls();
+
+        $('.tab-gps a.save').click(function () {
+            // keep the chain alive if the user switches tabs before EEPROM_WRITE completes
+            var protectedSaveToken = MSP.beginProtectedSave();
+            var powerCycle = needsPowerCycle();
+
+            GPS_CONFIG.auto_baud = $('.tab-gps input[name="gps_auto_baud"]').is(':checked') ? 1 : 0;
+            GPS_CONFIG.auto_config = $('.tab-gps input[name="gps_auto_config"]').is(':checked') ? 1 : 0;
+            COMPASS_CONFIG.mag_declination = parseFloat($('.tab-gps input[name="mag_declination"]').val());
+
+            function save_feature_config() {
+                MSP.send_message(MSPCodes.MSP_SET_FEATURE_CONFIG, mspHelper.crunch(MSPCodes.MSP_SET_FEATURE_CONFIG), false, save_gps_config);
+            }
+
+            function save_gps_config() {
+                MSP.send_message(MSPCodes.MSP_SET_GPS_CONFIG, mspHelper.crunch(MSPCodes.MSP_SET_GPS_CONFIG), false, save_compass_config);
+            }
+
+            function save_compass_config() {
+                MSP.send_message(MSPCodes.MSP_SET_COMPASS_CONFIG, mspHelper.crunch(MSPCodes.MSP_SET_COMPASS_CONFIG), false, save_to_eeprom);
+            }
+
+            function save_to_eeprom() {
+                MSP.send_message(MSPCodes.MSP_EEPROM_WRITE, false, false, reboot);
+            }
+
+            function reboot() {
+                GUI.log(i18n.getMessage('configurationEepromSaved'));
+                if (powerCycle) {
+                    GUI.log(i18n.getMessage('gpsPowerCycleNote'));
+                }
+
+                GUI.tab_switch_cleanup(function() {
+                    MSP.send_message(MSPCodes.MSP_SET_REBOOT, false, false);
+                    reinitialiseConnection(self);
+                });
+
+                MSP.endProtectedSave(protectedSaveToken);
+            }
+
+            save_feature_config();
+        });
+    }
+
     function process_html() {
         // translate to user-selected languageconsole.log('Online');
+        setup_settings();
+
         i18n.localizePage();
 
         function get_raw_gps_data() {

@@ -2472,7 +2472,7 @@
         "message": "GPS спасение"
     },
     "failsafeGpsRescueUnavailable": {
-        "message": "GPS спасение недоступно. Включите функцию GPS на вкладке Конфигурация."
+        "message": "GPS спасение недоступно. Включите функцию GPS на вкладке GPS."
     },
     "failsafeGpsRescueUnavailableProcedureSet": {
         "message": "Предупреждение: сохранённая процедура failsafe — GPS спасение, но GPS отключён. Выберите другую процедуру, чтобы изменить её."

@@ -2259,7 +2259,7 @@
         "message": "Go rescue"
     },
     "failsafeGpsRescueUnavailable": {
-        "message": "Go rescue ist nicht verfügbar. Aktiviere die GPS-Funktion im Reiter Konfiguration."
+        "message": "Go rescue ist nicht verfügbar. Aktiviere die GPS-Funktion im Reiter GPS."
     },
     "failsafeGpsRescueUnavailableProcedureSet": {
         "message": "Warnung: Das gespeicherte Failsafe-Verfahren ist Go rescue, aber GPS ist deaktiviert. Wähle ein anderes Verfahren, um es zu ändern."

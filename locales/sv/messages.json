@@ -2350,7 +2350,7 @@
         "message": "GPS-räddning"
     },
     "failsafeGpsRescueUnavailable": {
-        "message": "GPS-räddning är inte tillgänglig. Aktivera GPS-funktionen på fliken Konfigurering."
+        "message": "GPS-räddning är inte tillgänglig. Aktivera GPS-funktionen på fliken GPS."
     },
     "failsafeGpsRescueUnavailableProcedureSet": {
         "message": "Varning: den sparade failsafe-proceduren är GPS-räddning, men GPS är inaktiverat. Välj en annan procedur för att ändra den."

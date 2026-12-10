@@ -3037,7 +3037,7 @@
         "message": "Salva VTX"
     },
     "failsafeGpsRescueUnavailable": {
-        "message": "GPS Rescue non è disponibile. Abilita la funzione GPS nella scheda Configurazione."
+        "message": "GPS Rescue non è disponibile. Abilita la funzione GPS nella scheda GPS."
     },
     "failsafeGpsRescueUnavailableProcedureSet": {
         "message": "Avviso: la procedura di failsafe salvata è GPS Rescue, ma il GPS è disabilitato. Seleziona un'altra procedura per cambiarla."

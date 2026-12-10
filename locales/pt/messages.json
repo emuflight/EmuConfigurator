@@ -2381,7 +2381,7 @@
         "message": "Resgate com GPS"
     },
     "failsafeGpsRescueUnavailable": {
-        "message": "Resgate com GPS não está disponível. Ative a função GPS na aba Configuração."
+        "message": "Resgate com GPS não está disponível. Ative a função GPS na aba GPS."
     },
     "failsafeGpsRescueUnavailableProcedureSet": {
         "message": "Aviso: o procedimento de failsafe guardado é Resgate com GPS, mas o GPS está desativado. Selecione outro procedimento para o alterar."
