@@ -198,7 +198,7 @@ progress[value]::-webkit-progress-value {
 }
 
 .tab-gps .gps_config .number:last-child {
-    margin-bottom: 0px;
+    margin-bottom: 0;
     padding-bottom: 0;
     border-bottom: none;
 }
