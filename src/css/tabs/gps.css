@@ -158,7 +158,7 @@ progress[value]::-webkit-progress-value {
 .tab-gps .gps_config table {
     float: left;
     width: 100%;
-    margin-bottom: 0px;
+    margin-bottom: 0;
 }
 
 .tab-gps .gps_config table td {
