@@ -1182,7 +1182,7 @@
         "message": "<strong>UBLOX to NMEA needs a power cycle:</strong> after you save, unplug USB and the flight battery. A u-blox receiver keeps UBLOX-only output until it loses power."
     },
     "configurationGPSHelp": {
-        "message": "<strong>Note:</strong> Remember to configure a Serial Port (via Ports tab) when using GPS feature."
+        "message": "<strong>Note:</strong> Set the GPS port and baud rate on the Ports tab. UBLOX finds the receiver's rate by itself. NMEA needs the same rate as the receiver, or Auto Baud on."
     },
     "configurationSerialRX": {
         "message": "Serial Receiver Provider"
