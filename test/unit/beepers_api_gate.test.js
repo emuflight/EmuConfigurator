@@ -24,14 +24,17 @@ test('API 1.55.1 lists ARMING_GPS_NO_FIX', () => {
 });
 
 test('changing another beeper on API 1.55.0 keeps bit 23 in the mask', () => {
-    for (const checked of [true, false]) {
-        const ctx = createContext(['libraries/semver.js', 'src/js/injected_methods.js', 'src/js/Beepers.js'], {
-            CONFIG: { apiVersion: '1.55.0' },
-            checked,
-        });
-        run(ctx, 'var b = new Beepers(CONFIG); b.setMask(1 << 23); b.updateData({ attr: function () { return "checkbox"; }, data: function () { return 1; }, is: function () { return checked; } });');
-        assert.equal(run(ctx, 'b.getMask()'), checked ? 1 << 23 : (1 << 23) | (1 << 1));
-    }
+    // bit_set and bit_clear live in serial_backend.js; its top level only defines functions and registers a ready handler.
+    const ctx = createContext(['libraries/semver.js', 'src/js/serial_backend.js', 'src/js/Beepers.js'], {
+        CONFIG: { apiVersion: '1.55.0' },
+        $: () => ({ ready: () => {} }),
+    });
+    run(ctx, 'var b = new Beepers(CONFIG); b.setMask(1 << 23);'
+        + 'function box(c) { return { attr: function () { return "checkbox"; }, data: function () { return 1; }, is: function () { return c; } }; }');
+    run(ctx, 'b.updateData(box(false));');
+    assert.equal(run(ctx, 'b.getMask()'), (1 << 23) | (1 << 1));
+    run(ctx, 'b.updateData(box(true));');
+    assert.equal(run(ctx, 'b.getMask()'), 1 << 23);
 });
 
 test('ARMING_GPS_NO_FIX is a visible beeper at bit 23', () => {
