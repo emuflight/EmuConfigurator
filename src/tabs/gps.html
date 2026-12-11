@@ -1,4 +1,4 @@
-<div class="tab-gps">
+<div class="tab-gps toolbar_fixed_bottom">
     <div class="content_wrapper">
         <div class="tab_title" i18n="tabGPS">GPS</div>
         <div class="cf_doc_version_bt">
@@ -6,6 +6,81 @@
         </div>
 
 
+        <div class="cf_column fourth">
+            <div class="spacer_right">
+                <!-- GPS -->
+                <div class="gps_config">
+                    <div class="gui_box grey gps">
+                        <div class="gui_box_titlebar">
+                            <div class="spacer_box_title" i18n="tabConfiguration"></div>
+                        </div>
+                        <div class="spacer_box">
+                            <table cellpadding="0" cellspacing="0">
+                                <tbody class="features gps">
+                                    <!-- table generated here -->
+                                </tbody>
+                            </table>
+                            <div class="gpsSettings">
+                                <div style="float:left; width:100%;">
+                                    <div class="note">
+                                        <div class="note_spacer">
+                                            <p i18n="configurationGPSHelp"></p>
+                                        </div>
+                                    </div>
+
+                                    <div class="line">
+                                        <select class="gps_protocol">
+                                            <!-- list generated here -->
+                                        </select>
+                                        <span i18n="configurationGPSProtocol"></span>
+                                    </div>
+                                    <div class="note gps_power_cycle">
+                                        <div class="note_spacer">
+                                            <p i18n="gpsPowerCycleNote"></p>
+                                        </div>
+                                    </div>
+                                    <div class="line">
+                                        <select class="gps_baudrate">
+                                        <!-- list generated here -->
+                                        </select>
+                                        <span i18n="configurationGPSBaudrate"></span>
+                                    </div>
+                                    <div class="select gps_auto_baud">
+                                        <div style="float: left; height: 20px; margin-right: 15px; margin-left: 3px;">
+                                            <input type="checkbox" id="gps_auto_baud" name="gps_auto_baud" class="toggle" />
+                                        </div>
+                                        <label for="gps_auto_baud"> <span class="freelabel"
+                                            i18n="configurationGPSAutoBaud"></span>
+                                        </label>
+                                    </div>
+                                    <div class="select gps_auto_config">
+                                        <div style="float: left; height: 20px; margin-right: 15px; margin-left: 3px;">
+                                            <input type="checkbox" id="gps_auto_config" name="gps_auto_config" class="toggle" />
+                                        </div>
+                                        <label for="gps_auto_config"> <span class="freelabel"
+                                            i18n="configurationGPSAutoConfig"></span>
+                                        </label>
+                                    </div>
+                                    <div class="line">
+                                        <select class="gps_ubx_sbas">
+                                            <!-- list generated here -->
+                                        </select>
+                                        <span i18n="configurationGPSubxSbas"></span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="gps_declination">
+                                <div class="number">
+                                    <label> <input type="number" name="mag_declination" step="0.01" min="-180" max="180" />
+                                    <span i18n="configurationMagDeclination"></span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
         <div class="cf_column fourth">
             <div class="spacer_right">
                 <div class="gui_box grey">
@@ -45,10 +120,6 @@
                         </table>
                     </div>
                 </div>
-            </div>
-        </div>
-        <div class="cf_column fourth">
-            <div class="spacer_right">
                 <div class="gui_box grey" style="margin-bottom: -5px;">
                     <div class="gui_box_titlebar">
                         <div class="spacer_box_title" i18n="gpsSignalStrHead"></div>
@@ -56,89 +127,10 @@
                     <div class="spacer_box GPS_signal_strength">
                         <table class="cf_table">
                             <tr class="titles">
-                                <td style="width: 20%;" i18n="gpsSignalSatId"></td>
-                                <td style="width: 15%;" i18n="gpsSignalQty"></td>
-                                <td style="width: 65%;" i18n="gpsSignalStr"></td>
-                            </tr>
-                            <tr>
-                                <td>0</td>
-                                <td>0</td>
-                                <td><progress value="0" max="99"></progress></td>
-                            </tr>
-                            <tr>
-                                <td>0</td>
-                                <td>0</td>
-                                <td><progress value="0" max="99"></progress></td>
-                            </tr>
-                            <tr>
-                                <td>0</td>
-                                <td>0</td>
-                                <td><progress value="0" max="99"></progress></td>
-                            </tr>
-                            <tr>
-                                <td>0</td>
-                                <td>0</td>
-                                <td><progress value="0" max="99"></progress></td>
-                            </tr>
-                            <tr>
-                                <td>0</td>
-                                <td>0</td>
-                                <td><progress value="0" max="99"></progress></td>
-                            </tr>
-                            <tr>
-                                <td>0</td>
-                                <td>0</td>
-                                <td><progress value="0" max="99"></progress></td>
-                            </tr>
-                            <tr>
-                                <td>0</td>
-                                <td>0</td>
-                                <td><progress value="0" max="99"></progress></td>
-                            </tr>
-                            <tr>
-                                <td>0</td>
-                                <td>0</td>
-                                <td><progress value="0" max="99"></progress></td>
-                            </tr>
-                            <tr>
-                                <td>0</td>
-                                <td>0</td>
-                                <td><progress value="0" max="99"></progress></td>
-                            </tr>
-                            <tr>
-                                <td>0</td>
-                                <td>0</td>
-                                <td><progress value="0" max="99"></progress></td>
-                            </tr>
-                            <tr>
-                                <td>0</td>
-                                <td>0</td>
-                                <td><progress value="0" max="99"></progress></td>
-                            </tr>
-                            <tr>
-                                <td>0</td>
-                                <td>0</td>
-                                <td><progress value="0" max="99"></progress></td>
-                            </tr>
-                            <tr>
-                                <td>0</td>
-                                <td>0</td>
-                                <td><progress value="0" max="99"></progress></td>
-                            </tr>
-                            <tr>
-                                <td>0</td>
-                                <td>0</td>
-                                <td><progress value="0" max="99"></progress></td>
-                            </tr>
-                            <tr>
-                                <td>0</td>
-                                <td>0</td>
-                                <td><progress value="0" max="99"></progress></td>
-                            </tr>
-                            <tr class="noboarder">
-                                <td>0</td>
-                                <td>0</td>
-                                <td><progress value="0" max="99"></progress></td>
+                                <td style="width: 18%;" i18n="gpsSignalGnss"></td>
+                                <td style="width: 14%;" i18n="gpsSignalSatId"></td>
+                                <td style="width: 28%;" i18n="gpsSignalQty"></td>
+                                <td style="width: 40%;" i18n="gpsSignalStr"></td>
                             </tr>
                         </table>
                     </div>
@@ -167,5 +159,10 @@
         </div>
 
     </div>
+        <div class="content_toolbar">
+            <div class="btn save_btn">
+                <a class="save" href="#" i18n="configurationButtonSave"></a>
+            </div>
+        </div>
 </div>
 </div>

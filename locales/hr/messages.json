@@ -935,8 +935,8 @@
     "configurationGPSAutoConfig": {
         "message": "Automatska konfiguracija"
     },
-    "configurationGPSHelp": {
-        "message": "<strong>Napomena:</strong> Potrebno je konfigurirati serijski port u kartici Portovi prije korištenja GPS-a."
+    "gpsPowerCycleNote": {
+        "message": "<strong>Prelazak s UBLOX na NMEA zahtijeva isključivanje napajanja:</strong> nakon spremanja odspojite USB i bateriju za let. U-blox prijamnik zadržava izlaz samo u UBLOX formatu dok ne ostane bez napajanja."
     },
     "configurationSerialRX": {
         "message": "Protokol serijskog prijemnika"
@@ -1517,7 +1517,7 @@
         "message": "Brzina:"
     },
     "gpsSats": {
-        "message": "Sateliti:"
+        "message": "Zaključani sateliti:"
     },
     "gpsDistToHome": {
         "message": "Udaljenost od kuće:"
@@ -1529,7 +1529,22 @@
         "message": "Jačina signala"
     },
     "gpsSignalQty": {
-        "message": "Kol"
+        "message": "Kvaliteta"
+    },
+    "gpsQualitySearching": {
+        "message": "Traženje"
+    },
+    "gpsQualityAcquired": {
+        "message": "Prihvaćen"
+    },
+    "gpsQualityUnusable": {
+        "message": "Neupotrebljiv"
+    },
+    "gpsQualityLocked": {
+        "message": "Zaključan"
+    },
+    "gpsQualityFullyLocked": {
+        "message": "Potpuno zaključan"
     },
     "motorsVoltage": {
         "message": "Napon:"
@@ -2329,7 +2344,7 @@
         "message": "GPS Spašavanje"
     },
     "failsafeGpsRescueUnavailable": {
-        "message": "GPS Spašavanje nije dostupno. Uključite GPS funkciju na kartici Konfiguracija."
+        "message": "GPS Spašavanje nije dostupno. Uključite GPS funkciju na kartici GPS."
     },
     "failsafeGpsRescueUnavailableProcedureSet": {
         "message": "Upozorenje: spremljeni failsafe postupak je GPS Spašavanje, ali je GPS isključen. Odaberite drugi postupak da ga promijenite."
