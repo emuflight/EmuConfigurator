@@ -1491,7 +1491,7 @@
         "message": "Geschwindigkeit"
     },
     "gpsSats": {
-        "message": "Satelliten"
+        "message": "Satelliten im Fix:"
     },
     "gpsDistToHome": {
         "message": "Entfernung nach Hause"
@@ -1503,7 +1503,7 @@
         "message": "Signal Stärke"
     },
     "gpsSignalQty": {
-        "message": "Anzahl"
+        "message": "Qualität"
     },
     "motorsVoltage": {
         "message": "Spannung"

@@ -1517,7 +1517,7 @@
         "message": "Brzina:"
     },
     "gpsSats": {
-        "message": "Sateliti:"
+        "message": "Zaključani sateliti:"
     },
     "gpsDistToHome": {
         "message": "Udaljenost od kuće:"
@@ -1529,7 +1529,7 @@
         "message": "Jačina signala"
     },
     "gpsSignalQty": {
-        "message": "Kol"
+        "message": "Kvaliteta"
     },
     "motorsVoltage": {
         "message": "Napon:"

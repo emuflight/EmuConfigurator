@@ -1359,7 +1359,7 @@
         "message": "Kecepatan:"
     },
     "gpsSats": {
-        "message": "Sat:"
+        "message": "Sat terkunci:"
     },
     "gpsDistToHome": {
         "message": "Jarak ke Rumah:"

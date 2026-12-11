@@ -1553,7 +1553,7 @@
         "message": "Velocidade"
     },
     "gpsSats": {
-        "message": "Satélites"
+        "message": "Satélites fixados:"
     },
     "gpsDistToHome": {
         "message": "Distância para Casa"
@@ -1568,7 +1568,7 @@
         "message": "ID Satélite"
     },
     "gpsSignalQty": {
-        "message": "Quantidade"
+        "message": "Qualidade"
     },
     "motorsVoltage": {
         "message": "Voltagem"

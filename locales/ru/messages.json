@@ -1565,7 +1565,7 @@
         "message": "Скорость"
     },
     "gpsSats": {
-        "message": "Спутники"
+        "message": "Захваченные спутники:"
     },
     "gpsDistToHome": {
         "message": "Дистанция до дома"
@@ -1580,7 +1580,7 @@
         "message": "ID спут."
     },
     "gpsSignalQty": {
-        "message": "Количество"
+        "message": "Качество"
     },
     "motorsVoltage": {
         "message": "Напряжение"

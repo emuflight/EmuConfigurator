@@ -1484,7 +1484,7 @@
         "message": "Vitesse"
     },
     "gpsSats": {
-        "message": "Satellites"
+        "message": "Satellites verrouillés:"
     },
     "gpsDistToHome": {
         "message": "Distance Maison"

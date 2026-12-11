@@ -1580,7 +1580,7 @@
         "message": "Ātrums:"
     },
     "gpsSats": {
-        "message": "Satelīti:"
+        "message": "Fiksētie satelīti:"
     },
     "gpsDistToHome": {
         "message": "Distance līdz mājām:"
@@ -1595,7 +1595,7 @@
         "message": "Satelīta ID"
     },
     "gpsSignalQty": {
-        "message": "Daudz."
+        "message": "Kvalitāte"
     },
     "motorsVoltage": {
         "message": "Spriegums:"

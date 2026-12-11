@@ -1619,7 +1619,7 @@
         "message": "속도"
     },
     "gpsSats": {
-        "message": "위성 수"
+        "message": "고정 위성 수:"
     },
     "gpsDistToHome": {
         "message": "홈 거리"

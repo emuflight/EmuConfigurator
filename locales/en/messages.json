@@ -2052,7 +2052,7 @@
         "message": "Speed:"
     },
     "gpsSats": {
-        "message": "Sats:"
+        "message": "Sats locked:"
     },
     "gpsDistToHome": {
         "message": "Dist to Home:"
@@ -2067,7 +2067,7 @@
         "message": "Sat ID"
     },
     "gpsSignalQty": {
-        "message": "Qty"
+        "message": "Quality"
     },
     "motorsVoltage": {
         "message": "Voltage:"

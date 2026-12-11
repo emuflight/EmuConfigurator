@@ -1550,7 +1550,7 @@
         "message": "Hastighet:"
     },
     "gpsSats": {
-        "message": "Satelliter:"
+        "message": "Låsta satelliter:"
     },
     "gpsDistToHome": {
         "message": "Avstånd till hem:"
@@ -1565,7 +1565,7 @@
         "message": "Satellit-ID"
     },
     "gpsSignalQty": {
-        "message": "Antal"
+        "message": "Kvalitet"
     },
     "motorsVoltage": {
         "message": "Spänning:"

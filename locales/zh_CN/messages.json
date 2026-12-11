@@ -1598,7 +1598,7 @@
         "message": "速度"
     },
     "gpsSats": {
-        "message": "卫星数量"
+        "message": "锁定卫星数:"
     },
     "gpsDistToHome": {
         "message": "返航距离"
@@ -1613,7 +1613,7 @@
         "message": "卫星编号"
     },
     "gpsSignalQty": {
-        "message": "数量"
+        "message": "质量"
     },
     "motorsVoltage": {
         "message": "电压"

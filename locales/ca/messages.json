@@ -1202,7 +1202,7 @@
         "message": "Velocitat"
     },
     "gpsSats": {
-        "message": "Satèl·lits"
+        "message": "Satèl·lits fixats:"
     },
     "gpsDistToHome": {
         "message": "Distància a Casa"

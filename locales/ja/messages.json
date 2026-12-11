@@ -1580,7 +1580,7 @@
         "message": "速度"
     },
     "gpsSats": {
-        "message": "衛星数"
+        "message": "捕捉衛星数:"
     },
     "gpsDistToHome": {
         "message": "離陸地点からの距離"
@@ -1595,7 +1595,7 @@
         "message": "衛星ID"
     },
     "gpsSignalQty": {
-        "message": "個数"
+        "message": "品質"
     },
     "motorsVoltage": {
         "message": "電圧"
