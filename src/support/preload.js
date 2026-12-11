@@ -293,6 +293,17 @@ const chromeStorageLocal = {
 
 // ─── chrome.usb polyfill (backed by IPC → usb native module) ───────────────
 
+// chrome.usb reports a failure through chrome.runtime.lastError, set only while the callback runs.
+// The main-process open, claim and configuration handlers return a failure result instead of rejecting.
+function usbCallbackWithError(callback, message, arg) {
+    chromeRuntime.lastError = { message: message };
+    try {
+        if (callback) { callback(arg); }
+    } finally {
+        chromeRuntime.lastError = null;
+    }
+}
+
 const chromeUsb = {
     _openHandles: {},
     _handleCounter: 0,
@@ -307,12 +318,17 @@ const chromeUsb = {
     openDevice: function (device, callback) {
         const handleId = ++chromeUsb._handleCounter;
         
-        ipcRenderer.invoke('usb-open-device', device.device).then(function (_result) {
+        ipcRenderer.invoke('usb-open-device', device.device).then(function (result) {
+            if (result && result.success === false) {
+                console.error('usb-open-device error:', result.error);
+                usbCallbackWithError(callback, result.error || 'Failed to open device.', undefined);
+                return;
+            }
             chromeUsb._openHandles[handleId] = device;
             callback({ handle: handleId, device: device });
         }).catch(function (err) {
             console.error('usb-open-device error:', err);
-            callback(undefined);
+            usbCallbackWithError(callback, String(err), undefined);
         });
     },
 
@@ -334,11 +350,16 @@ const chromeUsb = {
     claimInterface: function (handle, interfaceNumber, callback) {
         if (handle && chromeUsb._openHandles[handle.handle]) {
             const device = chromeUsb._openHandles[handle.handle];
-            ipcRenderer.invoke('usb-claim-interface', device.device, interfaceNumber).then(function () {
-                if (callback) { callback(); }
+            ipcRenderer.invoke('usb-claim-interface', device.device, interfaceNumber).then(function (result) {
+                if (result && result.success === false) {
+                    console.error('usb-claim-interface error:', result.error);
+                    usbCallbackWithError(callback, result.error || 'Error claiming interface.');
+                } else if (callback) {
+                    callback();
+                }
             }).catch(function (err) {
                 console.error('usb-claim-interface error:', err);
-                if (callback) { callback(); }
+                usbCallbackWithError(callback, String(err));
             });
         } else {
             if (callback) { callback(); }
@@ -432,7 +453,9 @@ const chromeUsb = {
         if (handle && chromeUsb._openHandles[handle.handle]) {
             const device = chromeUsb._openHandles[handle.handle];
             ipcRenderer.invoke('usb-get-configuration', device.device).then(function (result) {
-                if (callback) {
+                if (result && result.resultCode) {
+                    usbCallbackWithError(callback, 'Failed to read the USB configuration.', undefined);
+                } else if (callback) {
                     callback({
                         configurationValue: result.configurationValue || 1,
                         interfaces: result.interfaces || []
@@ -440,9 +463,7 @@ const chromeUsb = {
                 }
             }).catch(function (err) {
                 console.error('usb-get-configuration error:', err);
-                if (callback) {
-                    callback({ configurationValue: 1, interfaces: [] });
-                }
+                usbCallbackWithError(callback, String(err), undefined);
             });
         } else if (callback) {
             callback({ configurationValue: 1, interfaces: [] });
