@@ -956,8 +956,8 @@
     "configurationGPSAutoConfig": {
         "message": "Auto konfigurācija"
     },
-    "configurationGPSHelp": {
-        "message": "<strong>Piezīme:</strong> Atcerieties nokonfigurēt seriālo portu (caur cilni Porti), kad izmantojat GPS iespēju."
+    "gpsPowerCycleNote": {
+        "message": "<strong>Pāreja no UBLOX uz NMEA prasa strāvas atslēgšanu:</strong> pēc saglabāšanas atvienojiet USB un lidojuma akumulatoru. u-blox uztvērējs saglabā tikai UBLOX izvadi, līdz zaudē barošanu."
     },
     "configurationSerialRX": {
         "message": "Seriālā uztvērēja devējs"
@@ -1580,7 +1580,7 @@
         "message": "Ātrums:"
     },
     "gpsSats": {
-        "message": "Satelīti:"
+        "message": "Fiksētie satelīti:"
     },
     "gpsDistToHome": {
         "message": "Distance līdz mājām:"
@@ -1595,7 +1595,22 @@
         "message": "Satelīta ID"
     },
     "gpsSignalQty": {
-        "message": "Daudz."
+        "message": "Kvalitāte"
+    },
+    "gpsQualitySearching": {
+        "message": "Meklē"
+    },
+    "gpsQualityAcquired": {
+        "message": "Iegūts"
+    },
+    "gpsQualityUnusable": {
+        "message": "Nelietojams"
+    },
+    "gpsQualityLocked": {
+        "message": "Fiksēts"
+    },
+    "gpsQualityFullyLocked": {
+        "message": "Pilnībā fiksēts"
     },
     "motorsVoltage": {
         "message": "Spriegums:"
@@ -2445,7 +2460,7 @@
         "message": "GPS Glābšana"
     },
     "failsafeGpsRescueUnavailable": {
-        "message": "GPS Glābšana nav pieejama. Iespējojiet GPS funkciju cilnē Konfigurācija."
+        "message": "GPS Glābšana nav pieejama. Iespējojiet GPS funkciju cilnē GPS."
     },
     "failsafeGpsRescueUnavailableProcedureSet": {
         "message": "Brīdinājums: saglabātā failsafe procedūra ir GPS Glābšana, bet GPS ir atspējots. Lai to mainītu, izvēlieties citu procedūru."

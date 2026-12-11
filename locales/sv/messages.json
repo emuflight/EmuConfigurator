@@ -926,8 +926,8 @@
     "configurationGPSAutoConfig": {
         "message": "Auto-konfiguration"
     },
-    "configurationGPSHelp": {
-        "message": "<strong>Observera:</strong> Kom ihåg att konfigurera en seriell port (via fliken Portar) vid användning av GPS-funktionen."
+    "gpsPowerCycleNote": {
+        "message": "<strong>Byte från UBLOX till NMEA kräver en strömcykel:</strong> koppla ur USB och flygbatteriet efter att du har sparat. En u-blox-mottagare behåller endast UBLOX-utdata tills den förlorar strömmen."
     },
     "configurationSerialRX": {
         "message": "Seriell mottagartyp"
@@ -1550,7 +1550,7 @@
         "message": "Hastighet:"
     },
     "gpsSats": {
-        "message": "Satelliter:"
+        "message": "Låsta satelliter:"
     },
     "gpsDistToHome": {
         "message": "Avstånd till hem:"
@@ -1565,7 +1565,22 @@
         "message": "Satellit-ID"
     },
     "gpsSignalQty": {
-        "message": "Antal"
+        "message": "Kvalitet"
+    },
+    "gpsQualitySearching": {
+        "message": "Söker"
+    },
+    "gpsQualityAcquired": {
+        "message": "Förvärvad"
+    },
+    "gpsQualityUnusable": {
+        "message": "Oanvändbar"
+    },
+    "gpsQualityLocked": {
+        "message": "Låst"
+    },
+    "gpsQualityFullyLocked": {
+        "message": "Helt låst"
     },
     "motorsVoltage": {
         "message": "Spänning:"
@@ -2350,7 +2365,7 @@
         "message": "GPS-räddning"
     },
     "failsafeGpsRescueUnavailable": {
-        "message": "GPS-räddning är inte tillgänglig. Aktivera GPS-funktionen på fliken Konfigurering."
+        "message": "GPS-räddning är inte tillgänglig. Aktivera GPS-funktionen på fliken GPS."
     },
     "failsafeGpsRescueUnavailableProcedureSet": {
         "message": "Varning: den sparade failsafe-proceduren är GPS-räddning, men GPS är inaktiverat. Välj en annan procedur för att ändra den."

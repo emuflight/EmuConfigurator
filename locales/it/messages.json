@@ -848,6 +848,9 @@
     "configurationGPSAutoConfig": {
         "message": "Auto Configurazione"
     },
+    "gpsPowerCycleNote": {
+        "message": "<strong>Passare da UBLOX a NMEA richiede un ciclo di alimentazione:</strong> dopo il salvataggio, scollega l'USB e la batteria di volo. Un ricevitore u-blox mantiene l'uscita solo UBLOX finché non perde l'alimentazione."
+    },
     "configurationSerialRX": {
         "message": "Ricevente Seriale"
     },
@@ -1433,7 +1436,7 @@
         "message": "Velocità"
     },
     "gpsSats": {
-        "message": "Satelliti"
+        "message": "Satelliti agganciati:"
     },
     "gpsDistToHome": {
         "message": "Distanza da Casa"
@@ -1448,7 +1451,22 @@
         "message": "ID Satellite"
     },
     "gpsSignalQty": {
-        "message": "Quantità"
+        "message": "Qualità"
+    },
+    "gpsQualitySearching": {
+        "message": "Ricerca"
+    },
+    "gpsQualityAcquired": {
+        "message": "Acquisito"
+    },
+    "gpsQualityUnusable": {
+        "message": "Inutilizzabile"
+    },
+    "gpsQualityLocked": {
+        "message": "Agganciato"
+    },
+    "gpsQualityFullyLocked": {
+        "message": "Agganciato completamente"
     },
     "motorsVoltage": {
         "message": "Voltaggio"
@@ -3037,7 +3055,7 @@
         "message": "Salva VTX"
     },
     "failsafeGpsRescueUnavailable": {
-        "message": "GPS Rescue non è disponibile. Abilita la funzione GPS nella scheda Configurazione."
+        "message": "GPS Rescue non è disponibile. Abilita la funzione GPS nella scheda GPS."
     },
     "failsafeGpsRescueUnavailableProcedureSet": {
         "message": "Avviso: la procedura di failsafe salvata è GPS Rescue, ma il GPS è disabilitato. Seleziona un'altra procedura per cambiarla."

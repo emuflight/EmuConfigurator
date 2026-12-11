@@ -944,6 +944,9 @@
     "configurationGPSAutoConfig": {
         "message": "自动设置"
     },
+    "gpsPowerCycleNote": {
+        "message": "<strong>从 UBLOX 切换到 NMEA 需要重新上电：</strong>保存后，拔掉 USB 和飞行电池。u-blox 接收器在断电之前会一直保持仅 UBLOX 输出。"
+    },
     "configurationSerialRX": {
         "message": "串口接收机"
     },
@@ -1598,7 +1601,7 @@
         "message": "速度"
     },
     "gpsSats": {
-        "message": "卫星数量"
+        "message": "锁定卫星数:"
     },
     "gpsDistToHome": {
         "message": "返航距离"
@@ -1613,7 +1616,22 @@
         "message": "卫星编号"
     },
     "gpsSignalQty": {
-        "message": "数量"
+        "message": "质量"
+    },
+    "gpsQualitySearching": {
+        "message": "搜索中"
+    },
+    "gpsQualityAcquired": {
+        "message": "已捕获"
+    },
+    "gpsQualityUnusable": {
+        "message": "不可用"
+    },
+    "gpsQualityLocked": {
+        "message": "已锁定"
+    },
+    "gpsQualityFullyLocked": {
+        "message": "完全锁定"
     },
     "motorsVoltage": {
         "message": "电压"
@@ -2509,7 +2527,7 @@
         "message": "GPS 救援"
     },
     "failsafeGpsRescueUnavailable": {
-        "message": "GPS 救援不可用。请在“配置 (Configuration)”选项卡中启用 GPS 功能。"
+        "message": "GPS 救援不可用。请在“GPS”选项卡中启用 GPS 功能。"
     },
     "failsafeGpsRescueUnavailableProcedureSet": {
         "message": "警告：已保存的 failsafe 流程为 GPS 救援，但 GPS 已禁用。请选择其他流程以更改。"

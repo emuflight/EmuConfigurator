@@ -903,6 +903,9 @@
     "configurationGPSAutoConfig": {
         "message": "Auto Konfig"
     },
+    "gpsPowerCycleNote": {
+        "message": "<strong>UBLOX zu NMEA erfordert einen Neustart der Stromversorgung:</strong> trenne nach dem Speichern USB und den Flug-Akku. Ein u-blox-Empfänger behält die reine UBLOX-Ausgabe, bis er die Stromversorgung verliert."
+    },
     "configurationSerialRX": {
         "message": "Serieller Empfänger"
     },
@@ -1491,7 +1494,7 @@
         "message": "Geschwindigkeit"
     },
     "gpsSats": {
-        "message": "Satelliten"
+        "message": "Satelliten im Fix:"
     },
     "gpsDistToHome": {
         "message": "Entfernung nach Hause"
@@ -1503,7 +1506,22 @@
         "message": "Signal Stärke"
     },
     "gpsSignalQty": {
-        "message": "Anzahl"
+        "message": "Qualität"
+    },
+    "gpsQualitySearching": {
+        "message": "Suche"
+    },
+    "gpsQualityAcquired": {
+        "message": "Erfasst"
+    },
+    "gpsQualityUnusable": {
+        "message": "Unbrauchbar"
+    },
+    "gpsQualityLocked": {
+        "message": "Eingerastet"
+    },
+    "gpsQualityFullyLocked": {
+        "message": "Voll eingerastet"
     },
     "motorsVoltage": {
         "message": "Spannung"
@@ -2259,7 +2277,7 @@
         "message": "Go rescue"
     },
     "failsafeGpsRescueUnavailable": {
-        "message": "Go rescue ist nicht verfügbar. Aktiviere die GPS-Funktion im Reiter Konfiguration."
+        "message": "Go rescue ist nicht verfügbar. Aktiviere die GPS-Funktion im Reiter GPS."
     },
     "failsafeGpsRescueUnavailableProcedureSet": {
         "message": "Warnung: Das gespeicherte Failsafe-Verfahren ist Go rescue, aber GPS ist deaktiviert. Wähle ein anderes Verfahren, um es zu ändern."
