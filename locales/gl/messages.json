@@ -944,8 +944,8 @@
     "configurationGPSAutoConfig": {
         "message": "Configuración automática"
     },
-    "configurationGPSHelp": {
-        "message": "<strong> Nota: </strong> non esqueza configurar un porto serie (a través da pestana Ports) cando use a función GPS."
+    "gpsPowerCycleNote": {
+        "message": "<strong>Pasar de UBLOX a NMEA require un ciclo de alimentación:</strong> despois de gardar, desconecta o USB e a batería de voo. Un receptor u-blox mantén a saída só UBLOX ata que perde a alimentación."
     },
     "configurationSerialRX": {
         "message": "Proveedor do Receptor Serie"
@@ -1532,7 +1532,7 @@
         "message": "Velocidade:"
     },
     "gpsSats": {
-        "message": "Satélites:"
+        "message": "Satélites fixados:"
     },
     "gpsDistToHome": {
         "message": "Distancia a casa:"
@@ -1547,7 +1547,22 @@
         "message": "Identificación satélite"
     },
     "gpsSignalQty": {
-        "message": "Cantidade"
+        "message": "Calidade"
+    },
+    "gpsQualitySearching": {
+        "message": "Buscando"
+    },
+    "gpsQualityAcquired": {
+        "message": "Adquirido"
+    },
+    "gpsQualityUnusable": {
+        "message": "Inutilizable"
+    },
+    "gpsQualityLocked": {
+        "message": "Fixado"
+    },
+    "gpsQualityFullyLocked": {
+        "message": "Totalmente fixado"
     },
     "motorsVoltage": {
         "message": "Voltaxe:"
@@ -3144,7 +3159,7 @@
         "message": "AutoCompletar CLI Avanzado"
     },
     "failsafeGpsRescueUnavailable": {
-        "message": "GPS Rescue non está dispoñible. Activa a función GPS na lapela Configuración."
+        "message": "GPS Rescue non está dispoñible. Activa a función GPS na lapela GPS."
     },
     "failsafeGpsRescueUnavailableProcedureSet": {
         "message": "Aviso: o procedemento de failsafe gardado é GPS Rescue, pero o GPS está desactivado. Selecciona outro procedemento para cambialo."

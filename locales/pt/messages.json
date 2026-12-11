@@ -935,8 +935,8 @@
     "configurationGPSAutoConfig": {
         "message": "Configuração Automática"
     },
-    "configurationGPSHelp": {
-        "message": "<strong>Nota:</strong> Lembre-se de configurar uma porta serial (via aba de Portas) ao utilizar a funcionalidade de GPS."
+    "gpsPowerCycleNote": {
+        "message": "<strong>Mudar de UBLOX para NMEA exige um ciclo de energia:</strong> depois de salvar, desconecte o USB e a bateria de voo. Um receptor u-blox mantém a saída somente UBLOX até perder a energia."
     },
     "configurationSerialRX": {
         "message": "Receptor Serial"
@@ -1553,7 +1553,7 @@
         "message": "Velocidade"
     },
     "gpsSats": {
-        "message": "Satélites"
+        "message": "Satélites fixados:"
     },
     "gpsDistToHome": {
         "message": "Distância para Casa"
@@ -1568,7 +1568,22 @@
         "message": "ID Satélite"
     },
     "gpsSignalQty": {
-        "message": "Quantidade"
+        "message": "Qualidade"
+    },
+    "gpsQualitySearching": {
+        "message": "Procurando"
+    },
+    "gpsQualityAcquired": {
+        "message": "Adquirido"
+    },
+    "gpsQualityUnusable": {
+        "message": "Inutilizável"
+    },
+    "gpsQualityLocked": {
+        "message": "Fixado"
+    },
+    "gpsQualityFullyLocked": {
+        "message": "Totalmente fixado"
     },
     "motorsVoltage": {
         "message": "Voltagem"
@@ -2381,7 +2396,7 @@
         "message": "Resgate com GPS"
     },
     "failsafeGpsRescueUnavailable": {
-        "message": "Resgate com GPS não está disponível. Ative a função GPS na aba Configuração."
+        "message": "Resgate com GPS não está disponível. Ative a função GPS na aba GPS."
     },
     "failsafeGpsRescueUnavailableProcedureSet": {
         "message": "Aviso: o procedimento de failsafe guardado é Resgate com GPS, mas o GPS está desativado. Selecione outro procedimento para o alterar."
