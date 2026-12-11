@@ -1207,6 +1207,9 @@
     "gpsSignalGnss": {
         "message": "GNSS"
     },
+    "gpsPowerCycleNote": {
+        "message": "<strong>Passar d'UBLOX a NMEA requereix tallar l'alimentació:</strong> després de desar, desconnecta l'USB i la bateria de vol. Un receptor u-blox manté la sortida només UBLOX fins que perd l'alimentació."
+    },
     "gpsQualitySearching": {
         "message": "Cercant"
     },

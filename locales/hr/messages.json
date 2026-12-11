@@ -1534,6 +1534,9 @@
     "gpsSignalGnss": {
         "message": "GNSS"
     },
+    "gpsPowerCycleNote": {
+        "message": "<strong>Prelazak s UBLOX na NMEA zahtijeva isključivanje napajanja:</strong> nakon spremanja odspojite USB i bateriju za let. U-blox prijamnik zadržava izlaz samo u UBLOX formatu dok ne ostane bez napajanja."
+    },
     "gpsQualitySearching": {
         "message": "Traženje"
     },

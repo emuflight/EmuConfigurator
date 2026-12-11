@@ -1639,6 +1639,9 @@
     "gpsSignalGnss": {
         "message": "GNSS"
     },
+    "gpsPowerCycleNote": {
+        "message": "<strong>UBLOX에서 NMEA로 전환하려면 전원을 껐다 켜야 합니다:</strong> 저장한 후 USB와 비행 배터리를 분리하세요. u-blox 수신기는 전원이 끊길 때까지 UBLOX 전용 출력을 유지합니다."
+    },
     "gpsQualitySearching": {
         "message": "탐색 중"
     },

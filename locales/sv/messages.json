@@ -1570,6 +1570,9 @@
     "gpsSignalGnss": {
         "message": "GNSS"
     },
+    "gpsPowerCycleNote": {
+        "message": "<strong>Byte från UBLOX till NMEA kräver en strömcykel:</strong> koppla ur USB och flygbatteriet efter att du har sparat. En u-blox-mottagare behåller endast UBLOX-utdata tills den förlorar strömmen."
+    },
     "gpsQualitySearching": {
         "message": "Söker"
     },
