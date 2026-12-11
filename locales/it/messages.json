@@ -848,6 +848,9 @@
     "configurationGPSAutoConfig": {
         "message": "Auto Configurazione"
     },
+    "gpsPowerCycleNote": {
+        "message": "<strong>Passare da UBLOX a NMEA richiede un ciclo di alimentazione:</strong> dopo il salvataggio, scollega l'USB e la batteria di volo. Un ricevitore u-blox mantiene l'uscita solo UBLOX finché non perde l'alimentazione."
+    },
     "configurationSerialRX": {
         "message": "Ricevente Seriale"
     },
@@ -1449,12 +1452,6 @@
     },
     "gpsSignalQty": {
         "message": "Qualità"
-    },
-    "gpsSignalGnss": {
-        "message": "GNSS"
-    },
-    "gpsPowerCycleNote": {
-        "message": "<strong>Passare da UBLOX a NMEA richiede un ciclo di alimentazione:</strong> dopo il salvataggio, scollega l'USB e la batteria di volo. Un ricevitore u-blox mantiene l'uscita solo UBLOX finché non perde l'alimentazione."
     },
     "gpsQualitySearching": {
         "message": "Ricerca"

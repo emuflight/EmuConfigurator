@@ -956,8 +956,8 @@
     "configurationGPSAutoConfig": {
         "message": "Auto konfigurācija"
     },
-    "configurationGPSHelp": {
-        "message": "<strong>Piezīme:</strong> Atcerieties nokonfigurēt seriālo portu (caur cilni Porti), kad izmantojat GPS iespēju."
+    "gpsPowerCycleNote": {
+        "message": "<strong>Pāreja no UBLOX uz NMEA prasa strāvas atslēgšanu:</strong> pēc saglabāšanas atvienojiet USB un lidojuma akumulatoru. u-blox uztvērējs saglabā tikai UBLOX izvadi, līdz zaudē barošanu."
     },
     "configurationSerialRX": {
         "message": "Seriālā uztvērēja devējs"
@@ -1596,12 +1596,6 @@
     },
     "gpsSignalQty": {
         "message": "Kvalitāte"
-    },
-    "gpsSignalGnss": {
-        "message": "GNSS"
-    },
-    "gpsPowerCycleNote": {
-        "message": "<strong>Pāreja no UBLOX uz NMEA prasa strāvas atslēgšanu:</strong> pēc saglabāšanas atvienojiet USB un lidojuma akumulatoru. u-blox uztvērējs saglabā tikai UBLOX izvadi, līdz zaudē barošanu."
     },
     "gpsQualitySearching": {
         "message": "Meklē"

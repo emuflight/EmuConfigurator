@@ -947,6 +947,9 @@
     "configurationGPSAutoConfig": {
         "message": "自動設定"
     },
+    "gpsPowerCycleNote": {
+        "message": "<strong>UBLOXからNMEAへの切り替えには電源の入れ直しが必要です:</strong> 保存後、USBとフライトバッテリーを外してください。u-bloxレシーバーは電源が切れるまでUBLOX専用の出力を維持します。"
+    },
     "configurationSerialRX": {
         "message": "シリアル受信機"
     },
@@ -1596,12 +1599,6 @@
     },
     "gpsSignalQty": {
         "message": "品質"
-    },
-    "gpsSignalGnss": {
-        "message": "GNSS"
-    },
-    "gpsPowerCycleNote": {
-        "message": "<strong>UBLOXからNMEAへの切り替えには電源の入れ直しが必要です:</strong> 保存後、USBとフライトバッテリーを外してください。u-bloxレシーバーは電源が切れるまでUBLOX専用の出力を維持します。"
     },
     "gpsQualitySearching": {
         "message": "探索中"

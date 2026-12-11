@@ -935,8 +935,8 @@
     "configurationGPSAutoConfig": {
         "message": "Automatska konfiguracija"
     },
-    "configurationGPSHelp": {
-        "message": "<strong>Napomena:</strong> Potrebno je konfigurirati serijski port u kartici Portovi prije korištenja GPS-a."
+    "gpsPowerCycleNote": {
+        "message": "<strong>Prelazak s UBLOX na NMEA zahtijeva isključivanje napajanja:</strong> nakon spremanja odspojite USB i bateriju za let. U-blox prijamnik zadržava izlaz samo u UBLOX formatu dok ne ostane bez napajanja."
     },
     "configurationSerialRX": {
         "message": "Protokol serijskog prijemnika"
@@ -1530,12 +1530,6 @@
     },
     "gpsSignalQty": {
         "message": "Kvaliteta"
-    },
-    "gpsSignalGnss": {
-        "message": "GNSS"
-    },
-    "gpsPowerCycleNote": {
-        "message": "<strong>Prelazak s UBLOX na NMEA zahtijeva isključivanje napajanja:</strong> nakon spremanja odspojite USB i bateriju za let. U-blox prijamnik zadržava izlaz samo u UBLOX formatu dok ne ostane bez napajanja."
     },
     "gpsQualitySearching": {
         "message": "Traženje"

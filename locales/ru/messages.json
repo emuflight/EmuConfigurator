@@ -944,6 +944,9 @@
     "configurationGPSAutoConfig": {
         "message": "Автонастройка"
     },
+    "gpsPowerCycleNote": {
+        "message": "<strong>Переход с UBLOX на NMEA требует отключения питания:</strong> после сохранения отсоедините USB и полётный аккумулятор. Приёмник u-blox сохраняет вывод только в формате UBLOX, пока не потеряет питание."
+    },
     "configurationSerialRX": {
         "message": "Последовательный приемник"
     },
@@ -1581,12 +1584,6 @@
     },
     "gpsSignalQty": {
         "message": "Качество"
-    },
-    "gpsSignalGnss": {
-        "message": "GNSS"
-    },
-    "gpsPowerCycleNote": {
-        "message": "<strong>Переход с UBLOX на NMEA требует отключения питания:</strong> после сохранения отсоедините USB и полётный аккумулятор. Приёмник u-blox сохраняет вывод только в формате UBLOX, пока не потеряет питание."
     },
     "gpsQualitySearching": {
         "message": "Поиск"

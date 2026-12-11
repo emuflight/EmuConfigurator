@@ -5,15 +5,15 @@ TABS.gps = {};
 // More than 16 SV info entries means chn is a u-blox gnssId and 255 marks an unused entry;
 // with 16 or fewer entries chn is a receiver channel or an index, so no constellation is shown.
 TABS.gps.satelliteRows = function (gps, isNmea) {
-    var GNSS_NAMES = ['GPS', 'SBAS', 'Galileo', 'BeiDou', 'IMES', 'QZSS', 'GLONASS'];
+    const GNSS_NAMES = ['GPS', 'SBAS', 'Galileo', 'BeiDou', 'IMES', 'QZSS', 'GLONASS'];
     // u-blox qualityInd: 0 no signal, 1 searching, 2 acquired, 3 unusable, 4 code locked, 5-7 code and carrier locked
-    var QUALITY_KEYS = [null, 'gpsQualitySearching', 'gpsQualityAcquired', 'gpsQualityUnusable',
+    const QUALITY_KEYS = [null, 'gpsQualitySearching', 'gpsQualityAcquired', 'gpsQualityUnusable',
         'gpsQualityLocked', 'gpsQualityFullyLocked', 'gpsQualityFullyLocked', 'gpsQualityFullyLocked'];
-    var count = gps.chn.length;
-    var hasGnss = count > 16;
-    var rows = [];
+    const count = gps.chn.length;
+    const hasGnss = count > 16;
+    const rows = [];
 
-    for (var i = 0; i < count; i++) {
+    for (let i = 0; i < count; i++) {
         if (hasGnss && gps.chn[i] === 255) {
             continue;
         }

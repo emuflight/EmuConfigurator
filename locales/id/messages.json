@@ -800,8 +800,8 @@
     "configurationGPSubxSbas": {
         "message": "Tipe Ground Assistance"
     },
-    "configurationGPSHelp": {
-        "message": "<strong>Catatan:</strong> Ingat untuk konfigurasi sebuah Port Serial (melalui tab Port) ketika menggunakan fitur GPS."
+    "gpsPowerCycleNote": {
+        "message": "<strong>Beralih dari UBLOX ke NMEA memerlukan siklus daya:</strong> setelah menyimpan, cabut USB dan baterai penerbangan. Penerima u-blox mempertahankan keluaran khusus UBLOX sampai kehilangan daya."
     },
     "configurationSerialRX": {
         "message": "Provider receiver serial"
@@ -1360,12 +1360,6 @@
     },
     "gpsSats": {
         "message": "Sat terkunci:"
-    },
-    "gpsSignalGnss": {
-        "message": "GNSS"
-    },
-    "gpsPowerCycleNote": {
-        "message": "<strong>Beralih dari UBLOX ke NMEA memerlukan siklus daya:</strong> setelah menyimpan, cabut USB dan baterai penerbangan. Penerima u-blox mempertahankan keluaran khusus UBLOX sampai kehilangan daya."
     },
     "gpsQualitySearching": {
         "message": "Mencari"

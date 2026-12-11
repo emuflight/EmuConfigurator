@@ -926,8 +926,8 @@
     "configurationGPSAutoConfig": {
         "message": "Auto-konfiguration"
     },
-    "configurationGPSHelp": {
-        "message": "<strong>Observera:</strong> Kom ihåg att konfigurera en seriell port (via fliken Portar) vid användning av GPS-funktionen."
+    "gpsPowerCycleNote": {
+        "message": "<strong>Byte från UBLOX till NMEA kräver en strömcykel:</strong> koppla ur USB och flygbatteriet efter att du har sparat. En u-blox-mottagare behåller endast UBLOX-utdata tills den förlorar strömmen."
     },
     "configurationSerialRX": {
         "message": "Seriell mottagartyp"
@@ -1566,12 +1566,6 @@
     },
     "gpsSignalQty": {
         "message": "Kvalitet"
-    },
-    "gpsSignalGnss": {
-        "message": "GNSS"
-    },
-    "gpsPowerCycleNote": {
-        "message": "<strong>Byte från UBLOX till NMEA kräver en strömcykel:</strong> koppla ur USB och flygbatteriet efter att du har sparat. En u-blox-mottagare behåller endast UBLOX-utdata tills den förlorar strömmen."
     },
     "gpsQualitySearching": {
         "message": "Söker"

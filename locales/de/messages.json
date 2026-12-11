@@ -903,6 +903,9 @@
     "configurationGPSAutoConfig": {
         "message": "Auto Konfig"
     },
+    "gpsPowerCycleNote": {
+        "message": "<strong>UBLOX zu NMEA erfordert einen Neustart der Stromversorgung:</strong> trenne nach dem Speichern USB und den Flug-Akku. Ein u-blox-Empfänger behält die reine UBLOX-Ausgabe, bis er die Stromversorgung verliert."
+    },
     "configurationSerialRX": {
         "message": "Serieller Empfänger"
     },
@@ -1504,12 +1507,6 @@
     },
     "gpsSignalQty": {
         "message": "Qualität"
-    },
-    "gpsSignalGnss": {
-        "message": "GNSS"
-    },
-    "gpsPowerCycleNote": {
-        "message": "<strong>UBLOX zu NMEA erfordert einen Neustart der Stromversorgung:</strong> trenne nach dem Speichern USB und den Flug-Akku. Ein u-blox-Empfänger behält die reine UBLOX-Ausgabe, bis er die Stromversorgung verliert."
     },
     "gpsQualitySearching": {
         "message": "Suche"

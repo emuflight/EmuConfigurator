@@ -935,8 +935,8 @@
     "configurationGPSAutoConfig": {
         "message": "Configuração Automática"
     },
-    "configurationGPSHelp": {
-        "message": "<strong>Nota:</strong> Lembre-se de configurar uma porta serial (via aba de Portas) ao utilizar a funcionalidade de GPS."
+    "gpsPowerCycleNote": {
+        "message": "<strong>Mudar de UBLOX para NMEA exige um ciclo de energia:</strong> depois de salvar, desconecte o USB e a bateria de voo. Um receptor u-blox mantém a saída somente UBLOX até perder a energia."
     },
     "configurationSerialRX": {
         "message": "Receptor Serial"
@@ -1569,12 +1569,6 @@
     },
     "gpsSignalQty": {
         "message": "Qualidade"
-    },
-    "gpsSignalGnss": {
-        "message": "GNSS"
-    },
-    "gpsPowerCycleNote": {
-        "message": "<strong>Mudar de UBLOX para NMEA exige um ciclo de energia:</strong> depois de salvar, desconecte o USB e a bateria de voo. Um receptor u-blox mantém a saída somente UBLOX até perder a energia."
     },
     "gpsQualitySearching": {
         "message": "Procurando"
