@@ -935,6 +935,9 @@
     "configurationGPSAutoConfig": {
         "message": "Configuración Auto"
     },
+    "gpsPowerCycleNote": {
+        "message": "<strong>Pasar de UBLOX a NMEA requiere un ciclo de alimentación:</strong> después de guardar, desconecta el USB y la batería de vuelo. Un receptor u-blox mantiene la salida solo UBLOX hasta que pierde la alimentación."
+    },
     "configurationSerialRX": {
         "message": "Receptor Serie"
     },
@@ -1595,7 +1598,7 @@
         "message": "Velocidad"
     },
     "gpsSats": {
-        "message": "Satélites"
+        "message": "Satélites fijados:"
     },
     "gpsDistToHome": {
         "message": "Distancia a Casa"
@@ -1610,7 +1613,22 @@
         "message": "ID Sat"
     },
     "gpsSignalQty": {
-        "message": "Cantidad"
+        "message": "Calidad"
+    },
+    "gpsQualitySearching": {
+        "message": "Buscando"
+    },
+    "gpsQualityAcquired": {
+        "message": "Adquirido"
+    },
+    "gpsQualityUnusable": {
+        "message": "Inutilizable"
+    },
+    "gpsQualityLocked": {
+        "message": "Fijado"
+    },
+    "gpsQualityFullyLocked": {
+        "message": "Totalmente fijado"
     },
     "motorsVoltage": {
         "message": "Voltaje"
@@ -2425,7 +2443,7 @@
         "message": "Rescate GPS"
     },
     "failsafeGpsRescueUnavailable": {
-        "message": "Rescate GPS no está disponible. Activa la función GPS en la pestaña Configuración."
+        "message": "Rescate GPS no está disponible. Activa la función GPS en la pestaña GPS."
     },
     "failsafeGpsRescueUnavailableProcedureSet": {
         "message": "Aviso: el procedimiento de failsafe guardado es Rescate GPS, pero el GPS está desactivado. Selecciona otro procedimiento para cambiarlo."

@@ -754,6 +754,9 @@
     "configurationGPSAutoBaud": {
         "message": "Velocitat de transmissió automàtica"
     },
+    "gpsPowerCycleNote": {
+        "message": "<strong>Passar d'UBLOX a NMEA requereix tallar l'alimentació:</strong> després de desar, desconnecta l'USB i la bateria de vol. Un receptor u-blox manté la sortida només UBLOX fins que perd l'alimentació."
+    },
     "configurationSerialRX": {
         "message": "RX Sèrie"
     },
@@ -1202,7 +1205,22 @@
         "message": "Velocitat"
     },
     "gpsSats": {
-        "message": "Satèl·lits"
+        "message": "Satèl·lits fixats:"
+    },
+    "gpsQualitySearching": {
+        "message": "Cercant"
+    },
+    "gpsQualityAcquired": {
+        "message": "Adquirit"
+    },
+    "gpsQualityUnusable": {
+        "message": "Inutilitzable"
+    },
+    "gpsQualityLocked": {
+        "message": "Fixat"
+    },
+    "gpsQualityFullyLocked": {
+        "message": "Totalment fixat"
     },
     "gpsDistToHome": {
         "message": "Distància a Casa"
@@ -2470,7 +2488,7 @@
         "message": "Desa els ajustos VTX"
     },
     "failsafeGpsRescueUnavailable": {
-        "message": "GPS Rescue no està disponible. Activa la funció GPS a la pestanya Configuració."
+        "message": "GPS Rescue no està disponible. Activa la funció GPS a la pestanya GPS."
     },
     "failsafeGpsRescueUnavailableProcedureSet": {
         "message": "Avís: el procediment de failsafe desat és GPS Rescue, però el GPS està desactivat. Selecciona un altre procediment per canviar-lo."

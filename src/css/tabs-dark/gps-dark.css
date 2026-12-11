@@ -21,3 +21,13 @@
 progress[value]::-webkit-progress-bar {
     background-color: #393b3a;
 }
+
+.tab-gps .gps_config .gui_box span {
+    color: rgb(230, 230, 230);
+}
+
+.tab-gps .gps_config input,
+.tab-gps .gps_config select {
+    background-color: #3a3a3a;
+    color: rgb(230, 230, 230);
+}

@@ -944,6 +944,9 @@
     "configurationGPSAutoConfig": {
         "message": "Автонастройка"
     },
+    "gpsPowerCycleNote": {
+        "message": "<strong>Переход с UBLOX на NMEA требует отключения питания:</strong> после сохранения отсоедините USB и полётный аккумулятор. Приёмник u-blox сохраняет вывод только в формате UBLOX, пока не потеряет питание."
+    },
     "configurationSerialRX": {
         "message": "Последовательный приемник"
     },
@@ -1565,7 +1568,7 @@
         "message": "Скорость"
     },
     "gpsSats": {
-        "message": "Спутники"
+        "message": "Захваченные спутники:"
     },
     "gpsDistToHome": {
         "message": "Дистанция до дома"
@@ -1580,7 +1583,22 @@
         "message": "ID спут."
     },
     "gpsSignalQty": {
-        "message": "Количество"
+        "message": "Качество"
+    },
+    "gpsQualitySearching": {
+        "message": "Поиск"
+    },
+    "gpsQualityAcquired": {
+        "message": "Получен"
+    },
+    "gpsQualityUnusable": {
+        "message": "Непригоден"
+    },
+    "gpsQualityLocked": {
+        "message": "Зафиксирован"
+    },
+    "gpsQualityFullyLocked": {
+        "message": "Полностью зафиксирован"
     },
     "motorsVoltage": {
         "message": "Напряжение"
@@ -2472,7 +2490,7 @@
         "message": "GPS спасение"
     },
     "failsafeGpsRescueUnavailable": {
-        "message": "GPS спасение недоступно. Включите функцию GPS на вкладке Конфигурация."
+        "message": "GPS спасение недоступно. Включите функцию GPS на вкладке GPS."
     },
     "failsafeGpsRescueUnavailableProcedureSet": {
         "message": "Предупреждение: сохранённая процедура failsafe — GPS спасение, но GPS отключён. Выберите другую процедуру, чтобы изменить её."

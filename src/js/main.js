@@ -610,14 +610,6 @@ function updateExpertModeConnectedTabs() {
     }
 }
 
-function updateGpsTabVisibility(features) {
-    if (features.isEnabled('GPS')) {
-        $('#tabs ul.mode-connected li.tab_gps').show();
-    } else {
-        $('#tabs ul.mode-connected li.tab_gps').hide();
-    }
-}
-
 function updateLedStripTabVisibility(features) {
     if (features.isEnabled('LED_STRIP')) {
         $('#tabs ul.mode-connected li.tab_led_strip').show();
@@ -766,7 +758,6 @@ function updateExpertModeMiscVisibility() {
 
 function updateTabList(features) {
     updateExpertModeConnectedTabs();
-    updateGpsTabVisibility(features);
     updateLedStripTabVisibility(features);
     updateTransponderTabVisibility(features);
     updateOsdTabVisibility(features);

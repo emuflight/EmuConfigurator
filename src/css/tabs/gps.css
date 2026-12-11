@@ -131,6 +131,113 @@ progress[value]::-webkit-progress-value {
 }
 
 
+/* settings box: same look as the boxes on the Configuration tab */
+.tab-gps .gps_config .gui_box {
+    float: left;
+    margin-bottom: 10px;
+    font-family: 'open_sanssemibold', Arial, sans-serif;
+}
+
+.tab-gps .gps_config .gui_box_titlebar {
+    margin-bottom: 0;
+}
+
+.tab-gps .gps_config .spacer_box {
+    float: left;
+    width: calc(100% - 20px);
+    padding-bottom: 10px;
+}
+
+.tab-gps .gps_config .gui_box span {
+    font-family: 'open_sansregular', Arial, sans-serif;
+    font-size: 11px;
+    line-height: 19px;
+    color: #4f4f4f;
+}
+
+.tab-gps .gps_config table {
+    float: left;
+    width: 100%;
+    margin-bottom: 0;
+}
+
+.tab-gps .gps_config table td {
+    padding: 5px 3px;
+    text-align: left;
+    border-bottom: 1px solid var(--subtleAccent);
+}
+
+.tab-gps .gps_config table td:first-child {
+    width: 55px;
+}
+
+.tab-gps .gps_config table td:nth-child(2) {
+    width: 38px;
+}
+
+.tab-gps .gps_config .note {
+    float: left;
+    clear: left;
+    margin-top: 10px;
+}
+
+.tab-gps .gps_config .line {
+    float: left;
+    clear: left;
+    width: 100%;
+}
+
+.tab-gps .gps_config .gps_declination {
+    float: left;
+    clear: left;
+    width: 100%;
+}
+
+.tab-gps .gps_config .number,
+.tab-gps .gps_config .select {
+    float: left;
+    clear: left;
+    width: 100%;
+    margin-bottom: 5px;
+    padding-bottom: 5px;
+    border-bottom: 1px solid var(--subtleAccent);
+}
+
+.tab-gps .gps_config .number:last-child {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: none;
+}
+
+.tab-gps .gps_config select {
+    float: left;
+    width: auto;
+    min-width: 100px;
+    height: 20px;
+    margin: 0 10px 5px 0;
+    border: 1px solid var(--subtleAccent);
+    border-radius: 3px;
+}
+
+.tab-gps .gps_config .number input {
+    float: left;
+    width: 55px;
+    height: 20px;
+    line-height: 20px;
+    text-align: left;
+    margin-right: 11px;
+    padding-left: 3px;
+    border: 1px solid var(--subtleAccent);
+    border-radius: 3px;
+    font-size: 12px;
+    font-weight: normal;
+}
+
+.tab-gps .gps_config .freelabel {
+    position: relative;
+    margin-left: 10px;
+}
+
 @media only screen and (max-width: 1055px) , only screen and (max-device-width: 1055px) {
 
 .tab-gps iframe {
