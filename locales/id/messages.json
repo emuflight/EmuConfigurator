@@ -1361,6 +1361,24 @@
     "gpsSats": {
         "message": "Sat terkunci:"
     },
+    "gpsSignalGnss": {
+        "message": "GNSS"
+    },
+    "gpsQualitySearching": {
+        "message": "Mencari"
+    },
+    "gpsQualityAcquired": {
+        "message": "Diperoleh"
+    },
+    "gpsQualityUnusable": {
+        "message": "Tidak dapat dipakai"
+    },
+    "gpsQualityLocked": {
+        "message": "Terkunci"
+    },
+    "gpsQualityFullyLocked": {
+        "message": "Terkunci penuh"
+    },
     "gpsDistToHome": {
         "message": "Jarak ke Rumah:"
     },

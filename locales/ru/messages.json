@@ -1582,6 +1582,24 @@
     "gpsSignalQty": {
         "message": "Качество"
     },
+    "gpsSignalGnss": {
+        "message": "GNSS"
+    },
+    "gpsQualitySearching": {
+        "message": "Поиск"
+    },
+    "gpsQualityAcquired": {
+        "message": "Получен"
+    },
+    "gpsQualityUnusable": {
+        "message": "Непригоден"
+    },
+    "gpsQualityLocked": {
+        "message": "Зафиксирован"
+    },
+    "gpsQualityFullyLocked": {
+        "message": "Полностью зафиксирован"
+    },
     "motorsVoltage": {
         "message": "Напряжение"
     },

@@ -1450,6 +1450,24 @@
     "gpsSignalQty": {
         "message": "Qualità"
     },
+    "gpsSignalGnss": {
+        "message": "GNSS"
+    },
+    "gpsQualitySearching": {
+        "message": "Ricerca"
+    },
+    "gpsQualityAcquired": {
+        "message": "Acquisito"
+    },
+    "gpsQualityUnusable": {
+        "message": "Inutilizzabile"
+    },
+    "gpsQualityLocked": {
+        "message": "Agganciato"
+    },
+    "gpsQualityFullyLocked": {
+        "message": "Agganciato completamente"
+    },
     "motorsVoltage": {
         "message": "Voltaggio"
     },

@@ -1486,6 +1486,24 @@
     "gpsSats": {
         "message": "Satellites verrouillés:"
     },
+    "gpsSignalGnss": {
+        "message": "GNSS"
+    },
+    "gpsQualitySearching": {
+        "message": "Recherche"
+    },
+    "gpsQualityAcquired": {
+        "message": "Acquis"
+    },
+    "gpsQualityUnusable": {
+        "message": "Inutilisable"
+    },
+    "gpsQualityLocked": {
+        "message": "Verrouillé"
+    },
+    "gpsQualityFullyLocked": {
+        "message": "Totalement verrouillé"
+    },
     "gpsDistToHome": {
         "message": "Distance Maison"
     },

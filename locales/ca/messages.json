@@ -1204,6 +1204,24 @@
     "gpsSats": {
         "message": "Satèl·lits fixats:"
     },
+    "gpsSignalGnss": {
+        "message": "GNSS"
+    },
+    "gpsQualitySearching": {
+        "message": "Cercant"
+    },
+    "gpsQualityAcquired": {
+        "message": "Adquirit"
+    },
+    "gpsQualityUnusable": {
+        "message": "Inutilitzable"
+    },
+    "gpsQualityLocked": {
+        "message": "Fixat"
+    },
+    "gpsQualityFullyLocked": {
+        "message": "Totalment fixat"
+    },
     "gpsDistToHome": {
         "message": "Distància a Casa"
     },

@@ -1,6 +1,31 @@
 'use strict';
 
 TABS.gps = {};
+
+// More than 16 SV info entries means chn is a u-blox gnssId and 255 marks an unused entry;
+// with 16 or fewer entries chn is a receiver channel or an index, so no constellation is shown.
+TABS.gps.satelliteRows = function (gps, isNmea) {
+    var GNSS_NAMES = ['GPS', 'SBAS', 'Galileo', 'BeiDou', 'IMES', 'QZSS', 'GLONASS'];
+    // u-blox qualityInd: 0 no signal, 1 searching, 2 acquired, 3 unusable, 4 code locked, 5-7 code and carrier locked
+    var QUALITY_KEYS = [null, 'gpsQualitySearching', 'gpsQualityAcquired', 'gpsQualityUnusable',
+        'gpsQualityLocked', 'gpsQualityFullyLocked', 'gpsQualityFullyLocked', 'gpsQualityFullyLocked'];
+    var count = gps.chn.length;
+    var hasGnss = count > 16;
+    var rows = [];
+
+    for (var i = 0; i < count; i++) {
+        if (hasGnss && gps.chn[i] === 255) {
+            continue;
+        }
+        rows.push({
+            gnss: hasGnss ? (GNSS_NAMES[gps.chn[i]] || '?') : '-',
+            id: gps.svid[i],
+            qualityKey: isNmea ? null : QUALITY_KEYS[gps.quality[i] & 0x07],
+            cno: gps.cno[i]
+        });
+    }
+    return rows;
+};
 TABS.gps.initialize = function (callback) {
     var self = this;
 
@@ -26,6 +51,9 @@ TABS.gps.initialize = function (callback) {
 
     MSP.send_message(MSPCodes.MSP_STATUS, false, false, load_feature_config);
 
+    // provider the FC booted with; NMEA sends no per-satellite quality
+    var receiverIsNmea = false;
+
     function set_online(){
         $('#connect').hide();
         $('#waiting').show();
@@ -43,6 +71,7 @@ TABS.gps.initialize = function (callback) {
         const GPS_PROVIDER_UBLOX = 1;
         // provider the FC booted with; a u-blox receiver keeps UBX-only output until it loses power
         const savedProvider = GPS_CONFIG.provider;
+        receiverIsNmea = savedProvider === GPS_PROVIDER_NMEA;
 
         function needsPowerCycle() {
             return savedProvider === GPS_PROVIDER_UBLOX && GPS_CONFIG.provider === GPS_PROVIDER_NMEA;
@@ -201,16 +230,25 @@ TABS.gps.initialize = function (callback) {
             $('.GPS_info td.distToHome').text(GPS_DATA.distanceToHome + ' m');
 
             // Update GPS Signal Strengths
-            var e_ss_table = $('div.GPS_signal_strength table tr:not(.titles)');
+            // one row per reported satellite: the firmware table size is not fixed (16 or more)
+            var e_ss_container = $('div.GPS_signal_strength table');
+            var sats = TABS.gps.satelliteRows(GPS_DATA, receiverIsNmea);
+            var e_ss_table = e_ss_container.find('tr:not(.titles)');
 
-            for (var i = 0; i < GPS_DATA.chn.length; i++) {
+            e_ss_table.slice(sats.length).remove();
+            for (var r = e_ss_table.length; r < sats.length; r++) {
+                e_ss_container.append('<tr><td></td><td></td><td></td><td><progress value="0" max="99"></progress></td></tr>');
+            }
+            e_ss_table = e_ss_container.find('tr:not(.titles)');
+
+            for (var i = 0; i < sats.length; i++) {
                 var row = e_ss_table.eq(i);
 
-                $('td', row).eq(0).text(GPS_DATA.svid[i]);
-                $('td', row).eq(1).text(GPS_DATA.quality[i]);
-                $('td', row).eq(2).find('progress').val(GPS_DATA.cno[i]);
+                $('td', row).eq(0).text(sats[i].gnss);
+                $('td', row).eq(1).text(sats[i].id);
+                $('td', row).eq(2).text(sats[i].qualityKey ? i18n.getMessage(sats[i].qualityKey) : '-');
+                $('td', row).eq(3).find('progress').val(sats[i].cno);
             }
-            
 
             var message = {
                 action: 'center',

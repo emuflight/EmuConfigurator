@@ -1531,6 +1531,24 @@
     "gpsSignalQty": {
         "message": "Kvaliteta"
     },
+    "gpsSignalGnss": {
+        "message": "GNSS"
+    },
+    "gpsQualitySearching": {
+        "message": "Traženje"
+    },
+    "gpsQualityAcquired": {
+        "message": "Prihvaćen"
+    },
+    "gpsQualityUnusable": {
+        "message": "Neupotrebljiv"
+    },
+    "gpsQualityLocked": {
+        "message": "Zaključan"
+    },
+    "gpsQualityFullyLocked": {
+        "message": "Potpuno zaključan"
+    },
     "motorsVoltage": {
         "message": "Napon:"
     },

@@ -1597,6 +1597,24 @@
     "gpsSignalQty": {
         "message": "Kvalitāte"
     },
+    "gpsSignalGnss": {
+        "message": "GNSS"
+    },
+    "gpsQualitySearching": {
+        "message": "Meklē"
+    },
+    "gpsQualityAcquired": {
+        "message": "Iegūts"
+    },
+    "gpsQualityUnusable": {
+        "message": "Nelietojams"
+    },
+    "gpsQualityLocked": {
+        "message": "Fiksēts"
+    },
+    "gpsQualityFullyLocked": {
+        "message": "Pilnībā fiksēts"
+    },
     "motorsVoltage": {
         "message": "Spriegums:"
     },

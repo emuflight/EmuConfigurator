@@ -1597,6 +1597,24 @@
     "gpsSignalQty": {
         "message": "品質"
     },
+    "gpsSignalGnss": {
+        "message": "GNSS"
+    },
+    "gpsQualitySearching": {
+        "message": "探索中"
+    },
+    "gpsQualityAcquired": {
+        "message": "捕捉"
+    },
+    "gpsQualityUnusable": {
+        "message": "使用不可"
+    },
+    "gpsQualityLocked": {
+        "message": "ロック"
+    },
+    "gpsQualityFullyLocked": {
+        "message": "完全ロック"
+    },
     "motorsVoltage": {
         "message": "電圧"
     },

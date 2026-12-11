@@ -1567,6 +1567,24 @@
     "gpsSignalQty": {
         "message": "Kvalitet"
     },
+    "gpsSignalGnss": {
+        "message": "GNSS"
+    },
+    "gpsQualitySearching": {
+        "message": "Söker"
+    },
+    "gpsQualityAcquired": {
+        "message": "Förvärvad"
+    },
+    "gpsQualityUnusable": {
+        "message": "Oanvändbar"
+    },
+    "gpsQualityLocked": {
+        "message": "Låst"
+    },
+    "gpsQualityFullyLocked": {
+        "message": "Helt låst"
+    },
     "motorsVoltage": {
         "message": "Spänning:"
     },

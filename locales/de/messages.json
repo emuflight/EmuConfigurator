@@ -1505,6 +1505,24 @@
     "gpsSignalQty": {
         "message": "Qualität"
     },
+    "gpsSignalGnss": {
+        "message": "GNSS"
+    },
+    "gpsQualitySearching": {
+        "message": "Suche"
+    },
+    "gpsQualityAcquired": {
+        "message": "Erfasst"
+    },
+    "gpsQualityUnusable": {
+        "message": "Unbrauchbar"
+    },
+    "gpsQualityLocked": {
+        "message": "Eingerastet"
+    },
+    "gpsQualityFullyLocked": {
+        "message": "Voll eingerastet"
+    },
     "motorsVoltage": {
         "message": "Spannung"
     },

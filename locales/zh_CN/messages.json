@@ -1615,6 +1615,24 @@
     "gpsSignalQty": {
         "message": "质量"
     },
+    "gpsSignalGnss": {
+        "message": "GNSS"
+    },
+    "gpsQualitySearching": {
+        "message": "搜索中"
+    },
+    "gpsQualityAcquired": {
+        "message": "已捕获"
+    },
+    "gpsQualityUnusable": {
+        "message": "不可用"
+    },
+    "gpsQualityLocked": {
+        "message": "已锁定"
+    },
+    "gpsQualityFullyLocked": {
+        "message": "完全锁定"
+    },
     "motorsVoltage": {
         "message": "电压"
     },
