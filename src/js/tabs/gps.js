@@ -141,9 +141,14 @@ TABS.gps.initialize = function (callback) {
 
         gps_protocol_e.change(function () {
             GPS_CONFIG.provider = parseInt($(this).val());
+            // defaults for the selected protocol, visible before Save; the user can change them
             if (GPS_CONFIG.provider === GPS_PROVIDER_NMEA) {
-                // an NMEA receiver keeps its own rate: let the board search for it unless the user turns it off
+                // an NMEA receiver keeps its own rate: let the board search for it
                 $('.tab-gps input[name="gps_auto_baud"]').prop('checked', true);
+            } else {
+                // a u-blox receiver is found and configured by the board
+                $('.tab-gps input[name="gps_auto_baud"]').prop('checked', false);
+                $('.tab-gps input[name="gps_auto_config"]').prop('checked', true);
             }
             updateProviderControls();
         });
