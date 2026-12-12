@@ -31,6 +31,14 @@ TABS.gps.satelliteRows = function (gps, isNmea) {
 TABS.gps.declinationTenths = function (degrees) {
     return isFinite(degrees) ? Math.sign(degrees) * Math.round(Math.abs(degrees) * 10) : NaN;
 };
+// Value sent on Save: rounded to one decimal and held to +-180 degrees; an empty or invalid field keeps the current value.
+TABS.gps.declinationForSave = function (degrees, current) {
+    const tenths = TABS.gps.declinationTenths(degrees);
+    if (!isFinite(tenths)) {
+        return current;
+    }
+    return Math.max(-1800, Math.min(1800, tenths)) / 10;
+};
 TABS.gps.initialize = function (callback) {
     var self = this;
 
@@ -200,7 +208,7 @@ TABS.gps.initialize = function (callback) {
                 GPS_CONFIG.home_point_once = $('.tab-gps input[name="gps_set_home_point_once"]').is(':checked') ? 1 : 0;
                 GPS_CONFIG.ublox_use_galileo = $('.tab-gps input[name="gps_ublox_use_galileo"]').is(':checked') ? 1 : 0;
             }
-            COMPASS_CONFIG.mag_declination = TABS.gps.declinationTenths(parseFloat($('.tab-gps input[name="mag_declination"]').val())) / 10;
+            COMPASS_CONFIG.mag_declination = TABS.gps.declinationForSave(parseFloat($('.tab-gps input[name="mag_declination"]').val()), COMPASS_CONFIG.mag_declination);
 
             function save_feature_config() {
                 MSP.send_message(MSPCodes.MSP_SET_FEATURE_CONFIG, mspHelper.crunch(MSPCodes.MSP_SET_FEATURE_CONFIG), false, save_gps_config);

@@ -27,3 +27,18 @@ test('halves round away from zero', () => {
 test('a value that is not a number gives NaN', () => {
     assert.ok(Number.isNaN(tenths(NaN)));
 });
+
+function forSave(degrees, current) {
+    const ctx = createContext(['src/js/tabs/gps.js'], { TABS: {} });
+    return run(ctx, `TABS.gps.declinationForSave(${degrees}, ${current})`);
+}
+
+test('Save holds the value to +-180 degrees and rounds to one decimal', () => {
+    assert.equal(forSave(181, 0), 180);
+    assert.equal(forSave(-200, 0), -180);
+    assert.equal(forSave(-1.12, 0), -1.1);
+});
+
+test('Save keeps the current value for an empty or invalid field', () => {
+    assert.equal(forSave(NaN, -1.1), -1.1);
+});
