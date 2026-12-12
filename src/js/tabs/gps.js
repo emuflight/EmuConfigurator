@@ -27,14 +27,9 @@ TABS.gps.satelliteRows = function (gps, isNmea) {
     }
     return rows;
 };
-// The board keeps the declination in tenths of a degree: -1.1 degrees is -11 in the CLI and in `dump`.
-// The field rounds to one decimal and the note shows the CLI value next to it.
+// The board keeps the declination in tenths of a degree (-1.1 degrees is -11 in the CLI): the field rounds to one decimal.
 TABS.gps.declinationTenths = function (degrees) {
     return isFinite(degrees) ? Math.sign(degrees) * Math.round(Math.abs(degrees) * 10) : NaN;
-};
-TABS.gps.declinationDisplay = function (degrees) {
-    const tenths = TABS.gps.declinationTenths(degrees);
-    return isFinite(tenths) ? (tenths / 10).toFixed(1) + '\u00b0  (CLI: ' + (tenths === 0 ? 0 : tenths) + ')' : '';
 };
 TABS.gps.initialize = function (callback) {
     var self = this;
@@ -185,21 +180,13 @@ TABS.gps.initialize = function (callback) {
 
         var mag_declination_e = $('.tab-gps input[name="mag_declination"]');
         mag_declination_e.val(COMPASS_CONFIG.mag_declination.toFixed(1));
-        function showDeclination() {
-            var text = TABS.gps.declinationDisplay(parseFloat(mag_declination_e.val()));
-            $('.tab-gps .mag_declination_dm p').text(text);
-            $('.tab-gps .mag_declination_dm').toggle(text !== '');
-        }
-        mag_declination_e.on('input', showDeclination);
         mag_declination_e.on('change', function () {
             // the board keeps tenths of a degree: show the rounded value before Save
             const tenths = TABS.gps.declinationTenths(parseFloat(mag_declination_e.val()));
             if (isFinite(tenths)) {
                 mag_declination_e.val((tenths / 10).toFixed(1));
             }
-            showDeclination();
         });
-        showDeclination();
         checkUpdateGpsControls();
 
         $('.tab-gps a.save').click(function () {
