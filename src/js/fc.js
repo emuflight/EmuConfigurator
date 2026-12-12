@@ -233,7 +233,7 @@ var FC = {
             alt:                        0,
             speed:                      0,
             ground_course:              0,
-            dop:                        0,   // API 1.55.1, DOP * 100
+            dop:                        0,   // API 1.55.1, position DOP (pdop) * 100
             distanceToHome:             0,
             ditectionToHome:            0,
             update:                     0,
