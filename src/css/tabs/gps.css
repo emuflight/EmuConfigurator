@@ -191,6 +191,10 @@ progress[value]::-webkit-progress-value {
     float: left;
     clear: left;
     width: 100%;
+    box-sizing: border-box;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--subtleAccent);
 }
 
 .tab-gps .gps_config .number,
@@ -201,6 +205,18 @@ progress[value]::-webkit-progress-value {
     margin-bottom: 5px;
     padding-bottom: 5px;
     border-bottom: 1px solid var(--subtleAccent);
+}
+
+.tab-gps .gps_config .gps_declination .number {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: none;
+}
+
+.tab-gps .gps_config .gps_protocol_line {
+    margin-top: 5px;
+    padding-top: 5px;
+    border-top: 1px solid var(--subtleAccent);
 }
 
 .tab-gps .gps_config .number:last-child {
@@ -231,6 +247,21 @@ progress[value]::-webkit-progress-value {
     border-radius: 3px;
     font-size: 12px;
     font-weight: normal;
+}
+
+.tab-gps input[type="number"]::-webkit-inner-spin-button {
+    border: 0;
+}
+
+.tab-gps .gps_config .gps_switch_box {
+    float: left;
+    height: 20px;
+    margin-right: 15px;
+    margin-left: 3px;
+}
+
+.tab-gps .gps_config .select.gps_hidden {
+    display: none;
 }
 
 .tab-gps .gps_config .freelabel {

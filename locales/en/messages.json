@@ -1088,6 +1088,9 @@
     "beeperARMING_GPS_FIX": {
         "message": "Beep a special tone when arming the board and GPS has fix"
     },
+    "beeperARMING_GPS_NO_FIX": {
+        "message": "Beep a special tone when arming the board and GPS has no fix"
+    },
     "beeperBAT_CRIT_LOW": {
         "message": "Longer warning beeps when battery is critically low (repeats)"
     },
@@ -1177,6 +1180,12 @@
     },
     "configurationGPSAutoConfig": {
         "message": "Auto Config"
+    },
+    "configurationGPSHomePointOnce": {
+        "message": "Set home point only once"
+    },
+    "configurationGPSUseGalileo": {
+        "message": "Use Galileo (u-blox)"
     },
     "gpsPowerCycleNote": {
         "message": "<strong>UBLOX to NMEA needs a power cycle:</strong> after you save, unplug USB and the flight battery. A u-blox receiver keeps UBLOX-only output until it loses power."
@@ -2070,7 +2079,7 @@
         "message": "Quality"
     },
     "gpsSignalGnss": {
-        "message": "GNSS"
+        "message": "Constellation"
     },
     "gpsQualitySearching": {
         "message": "Searching"

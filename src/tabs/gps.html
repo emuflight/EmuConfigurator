@@ -28,7 +28,7 @@
                                         </div>
                                     </div>
 
-                                    <div class="line">
+                                    <div class="line gps_protocol_line">
                                         <select class="gps_protocol">
                                             <!-- list generated here -->
                                         </select>
@@ -46,7 +46,7 @@
                                         <span i18n="configurationGPSBaudrate"></span>
                                     </div>
                                     <div class="select gps_auto_baud">
-                                        <div style="float: left; height: 20px; margin-right: 15px; margin-left: 3px;">
+                                        <div class="gps_switch_box">
                                             <input type="checkbox" id="gps_auto_baud" name="gps_auto_baud" class="toggle" />
                                         </div>
                                         <label for="gps_auto_baud"> <span class="freelabel"
@@ -54,11 +54,27 @@
                                         </label>
                                     </div>
                                     <div class="select gps_auto_config">
-                                        <div style="float: left; height: 20px; margin-right: 15px; margin-left: 3px;">
+                                        <div class="gps_switch_box">
                                             <input type="checkbox" id="gps_auto_config" name="gps_auto_config" class="toggle" />
                                         </div>
                                         <label for="gps_auto_config"> <span class="freelabel"
                                             i18n="configurationGPSAutoConfig"></span>
+                                        </label>
+                                    </div>
+                                    <div class="select gps_ublox_use_galileo gps_hidden">
+                                        <div class="gps_switch_box">
+                                            <input type="checkbox" id="gps_ublox_use_galileo" name="gps_ublox_use_galileo" class="toggle" />
+                                        </div>
+                                        <label for="gps_ublox_use_galileo"> <span class="freelabel"
+                                            i18n="configurationGPSUseGalileo"></span>
+                                        </label>
+                                    </div>
+                                    <div class="select gps_set_home_point_once gps_hidden">
+                                        <div class="gps_switch_box">
+                                            <input type="checkbox" id="gps_set_home_point_once" name="gps_set_home_point_once" class="toggle" />
+                                        </div>
+                                        <label for="gps_set_home_point_once"> <span class="freelabel"
+                                            i18n="configurationGPSHomePointOnce"></span>
                                         </label>
                                     </div>
                                     <div class="line">
@@ -71,7 +87,7 @@
                             </div>
                             <div class="gps_declination">
                                 <div class="number">
-                                    <label> <input type="number" name="mag_declination" step="0.01" min="-180" max="180" />
+                                    <label> <input type="number" name="mag_declination" step="0.1" min="-180" max="180" />
                                     <span i18n="configurationMagDeclination"></span>
                                     </label>
                                 </div>
