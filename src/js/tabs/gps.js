@@ -27,6 +27,15 @@ TABS.gps.satelliteRows = function (gps, isNmea) {
     }
     return rows;
 };
+// The board keeps the declination in tenths of a degree: -1.1 degrees is -11 in the CLI and in `dump`.
+// The field rounds to one decimal and the note shows the CLI value next to it.
+TABS.gps.declinationTenths = function (degrees) {
+    return isFinite(degrees) ? Math.sign(degrees) * Math.round(Math.abs(degrees) * 10) : NaN;
+};
+TABS.gps.declinationDisplay = function (degrees) {
+    const tenths = TABS.gps.declinationTenths(degrees);
+    return isFinite(tenths) ? (tenths / 10).toFixed(1) + '\u00b0  (CLI: ' + (tenths === 0 ? 0 : tenths) + ')' : '';
+};
 TABS.gps.initialize = function (callback) {
     var self = this;
 
@@ -174,7 +183,23 @@ TABS.gps.initialize = function (callback) {
 
         gps_ubx_sbas_e.val(GPS_CONFIG.ublox_sbas);
 
-        $('.tab-gps input[name="mag_declination"]').val(COMPASS_CONFIG.mag_declination.toFixed(1));
+        var mag_declination_e = $('.tab-gps input[name="mag_declination"]');
+        mag_declination_e.val(COMPASS_CONFIG.mag_declination.toFixed(1));
+        function showDeclination() {
+            var text = TABS.gps.declinationDisplay(parseFloat(mag_declination_e.val()));
+            $('.tab-gps .mag_declination_dm p').text(text);
+            $('.tab-gps .mag_declination_dm').toggle(text !== '');
+        }
+        mag_declination_e.on('input', showDeclination);
+        mag_declination_e.on('change', function () {
+            // the board keeps tenths of a degree: show the rounded value before Save
+            const tenths = TABS.gps.declinationTenths(parseFloat(mag_declination_e.val()));
+            if (isFinite(tenths)) {
+                mag_declination_e.val((tenths / 10).toFixed(1));
+            }
+            showDeclination();
+        });
+        showDeclination();
         checkUpdateGpsControls();
 
         $('.tab-gps a.save').click(function () {
@@ -188,7 +213,7 @@ TABS.gps.initialize = function (callback) {
                 GPS_CONFIG.home_point_once = $('.tab-gps input[name="gps_set_home_point_once"]').is(':checked') ? 1 : 0;
                 GPS_CONFIG.ublox_use_galileo = $('.tab-gps input[name="gps_ublox_use_galileo"]').is(':checked') ? 1 : 0;
             }
-            COMPASS_CONFIG.mag_declination = parseFloat($('.tab-gps input[name="mag_declination"]').val());
+            COMPASS_CONFIG.mag_declination = TABS.gps.declinationTenths(parseFloat($('.tab-gps input[name="mag_declination"]').val())) / 10;
 
             function save_feature_config() {
                 MSP.send_message(MSPCodes.MSP_SET_FEATURE_CONFIG, mspHelper.crunch(MSPCodes.MSP_SET_FEATURE_CONFIG), false, save_gps_config);
