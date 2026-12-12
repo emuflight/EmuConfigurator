@@ -2079,7 +2079,7 @@
         "message": "Quality"
     },
     "gpsSignalGnss": {
-        "message": "GNSS"
+        "message": "Constellation"
     },
     "gpsQualitySearching": {
         "message": "Searching"
