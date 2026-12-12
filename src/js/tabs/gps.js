@@ -18,7 +18,8 @@ TABS.gps.satelliteRows = function (gps, isNmea) {
             continue;
         }
         rows.push({
-            gnss: hasGnss ? (GNSS_NAMES[gps.chn[i]] || '?') : '-',
+            // NMEA: the board stores GPS (GP talker) satellites only; u-blox with 16 or fewer entries has no constellation
+            gnss: hasGnss ? (GNSS_NAMES[gps.chn[i]] || '?') : (isNmea ? 'GPS' : '-'),
             id: gps.svid[i],
             qualityKey: isNmea ? null : QUALITY_KEYS[gps.quality[i] & 0x07],
             cno: gps.cno[i]
