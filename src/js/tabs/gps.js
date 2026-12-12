@@ -133,7 +133,7 @@ TABS.gps.initialize = function (callback) {
         // u-blox only: auto config, Galileo and the ground assistance type configure the receiver over UBX
         function updateProviderControls() {
             const isUblox = GPS_CONFIG.provider === GPS_PROVIDER_UBLOX;
-            const hasExtension = semver.gte(CONFIG.apiVersion, "1.55.1");
+            const hasExtension = semver.gte(CONFIG.apiVersion, API_VERSION_GPS_PARITY);
             $('.tab-gps .select.gps_auto_config').toggle(isUblox);
             $('.tab-gps .select.gps_ublox_use_galileo').toggle(isUblox && hasExtension);
             $('.tab-gps .gps_ubx_sbas').closest('.line').toggle(isUblox);
@@ -159,7 +159,7 @@ TABS.gps.initialize = function (callback) {
         $('input[name="gps_auto_config"]').prop('checked', GPS_CONFIG.auto_config === 1);
         $('.select.gps_auto_baud').show();
         $('.select.gps_auto_config').show();
-        if (semver.gte(CONFIG.apiVersion, "1.55.1")) {
+        if (semver.gte(CONFIG.apiVersion, API_VERSION_GPS_PARITY)) {
             $('.tab-gps input[name="gps_set_home_point_once"]').prop('checked', GPS_CONFIG.home_point_once === 1);
             $('.tab-gps input[name="gps_ublox_use_galileo"]').prop('checked', GPS_CONFIG.ublox_use_galileo === 1);
             $('.select.gps_set_home_point_once').show();
@@ -204,7 +204,7 @@ TABS.gps.initialize = function (callback) {
 
             GPS_CONFIG.auto_baud = $('.tab-gps input[name="gps_auto_baud"]').is(':checked') ? 1 : 0;
             GPS_CONFIG.auto_config = $('.tab-gps input[name="gps_auto_config"]').is(':checked') ? 1 : 0;
-            if (semver.gte(CONFIG.apiVersion, "1.55.1")) {
+            if (semver.gte(CONFIG.apiVersion, API_VERSION_GPS_PARITY)) {
                 GPS_CONFIG.home_point_once = $('.tab-gps input[name="gps_set_home_point_once"]').is(':checked') ? 1 : 0;
                 GPS_CONFIG.ublox_use_galileo = $('.tab-gps input[name="gps_ublox_use_galileo"]').is(':checked') ? 1 : 0;
             }

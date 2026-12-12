@@ -1,5 +1,8 @@
 'use strict';
 
+// First API version with the GPS data parity fields: DOP in MSP_RAW_GPS, home point once and Galileo in MSP_GPS_CONFIG, the beeper at bit 23.
+var API_VERSION_GPS_PARITY = "1.55.1";
+
 //MSPCodes needs to be re-integrated inside MSP object
 var MSPCodes = {
     MSP_API_VERSION:                1,

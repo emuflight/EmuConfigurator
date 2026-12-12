@@ -31,7 +31,7 @@ var Beepers = function (config, supportedConditions) {
     ];
 
     // Firmware before API 1.55.1 has no beeper at bit 23.
-    if (!semver.gte(config.apiVersion, "1.55.1")) {
+    if (!semver.gte(config.apiVersion, API_VERSION_GPS_PARITY)) {
         beepers = beepers.filter(function (beeper) {
             return beeper.name !== 'ARMING_GPS_NO_FIX';
         });
