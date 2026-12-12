@@ -130,8 +130,22 @@ TABS.gps.initialize = function (callback) {
             gps_protocol_e.append('<option value="' + i + '">' + gpsProtocols[i] + '</option>');
         }
 
+        // u-blox only: auto config, Galileo and the ground assistance type configure the receiver over UBX
+        function updateProviderControls() {
+            const isUblox = GPS_CONFIG.provider === GPS_PROVIDER_UBLOX;
+            const hasExtension = semver.gte(CONFIG.apiVersion, "1.55.1");
+            $('.tab-gps .select.gps_auto_config').toggle(isUblox);
+            $('.tab-gps .select.gps_ublox_use_galileo').toggle(isUblox && hasExtension);
+            $('.tab-gps .gps_ubx_sbas').closest('.line').toggle(isUblox);
+        }
+
         gps_protocol_e.change(function () {
             GPS_CONFIG.provider = parseInt($(this).val());
+            if (GPS_CONFIG.provider === GPS_PROVIDER_NMEA) {
+                // an NMEA receiver keeps its own rate: let the board search for it unless the user turns it off
+                $('.tab-gps input[name="gps_auto_baud"]').prop('checked', true);
+            }
+            updateProviderControls();
         });
 
         gps_protocol_e.val(GPS_CONFIG.provider);
@@ -144,8 +158,8 @@ TABS.gps.initialize = function (callback) {
             $('.tab-gps input[name="gps_set_home_point_once"]').prop('checked', GPS_CONFIG.home_point_once === 1);
             $('.tab-gps input[name="gps_ublox_use_galileo"]').prop('checked', GPS_CONFIG.ublox_use_galileo === 1);
             $('.select.gps_set_home_point_once').show();
-            $('.select.gps_ublox_use_galileo').show();
         }
+        updateProviderControls();
 
         var gps_baudrate_e = $('.tab-gps select.gps_baudrate');
         for (var i = 0; i < gpsBaudRates.length; i++) {
