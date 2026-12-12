@@ -249,6 +249,10 @@ progress[value]::-webkit-progress-value {
     font-weight: normal;
 }
 
+.tab-gps input[type="number"]::-webkit-inner-spin-button {
+    border: 0;
+}
+
 .tab-gps .gps_config .freelabel {
     position: relative;
     margin-left: 10px;
