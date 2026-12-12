@@ -27,19 +27,6 @@ TABS.gps.satelliteRows = function (gps, isNmea) {
     }
     return rows;
 };
-// The board stores the declination as [sign]dddmm (degrees and minutes): -1.12 deg is -107 (-1 deg 07 min).
-// The CLI and `dump` show that number, so the tab shows the same conversion next to the field.
-TABS.gps.declinationDisplay = function (degrees) {
-    if (!isFinite(degrees)) {
-        return '';
-    }
-    const hundredths = Math.round(Math.abs(degrees) * 100);
-    const whole = Math.floor(hundredths / 100);
-    const minutes = Math.floor(((hundredths % 100) * 60 + 50) / 100);
-    const stored = (degrees < 0 ? -1 : 1) * (whole * 100 + minutes);
-    const sign = degrees < 0 && (whole > 0 || minutes > 0) ? '-' : '';
-    return sign + whole + '\u00b0' + String(minutes).padStart(2, '0') + "'  (CLI: " + stored + ')';
-};
 TABS.gps.initialize = function (callback) {
     var self = this;
 
@@ -187,15 +174,7 @@ TABS.gps.initialize = function (callback) {
 
         gps_ubx_sbas_e.val(GPS_CONFIG.ublox_sbas);
 
-        var mag_declination_e = $('.tab-gps input[name="mag_declination"]');
-        mag_declination_e.val(COMPASS_CONFIG.mag_declination.toFixed(2));
-        function showDeclination() {
-            var text = TABS.gps.declinationDisplay(parseFloat(mag_declination_e.val()));
-            $('.tab-gps .mag_declination_dm p').text(text);
-            $('.tab-gps .mag_declination_dm').toggle(text !== '');
-        }
-        mag_declination_e.on('input change', showDeclination);
-        showDeclination();
+        $('.tab-gps input[name="mag_declination"]').val(COMPASS_CONFIG.mag_declination.toFixed(1));
         checkUpdateGpsControls();
 
         $('.tab-gps a.save').click(function () {
