@@ -196,8 +196,7 @@ progress[value]::-webkit-progress-value {
 .tab-gps .gps_config .mag_declination_dm {
     float: left;
     clear: left;
-    margin: 2px 0 0 3px;
-    white-space: nowrap;
+    margin-top: 4px;
 }
 
 .tab-gps .gps_config .number,

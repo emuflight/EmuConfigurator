@@ -170,7 +170,9 @@ TABS.gps.initialize = function (callback) {
         var mag_declination_e = $('.tab-gps input[name="mag_declination"]');
         mag_declination_e.val(COMPASS_CONFIG.mag_declination.toFixed(2));
         function showDeclination() {
-            $('.tab-gps .mag_declination_dm').text(TABS.gps.declinationDisplay(parseFloat(mag_declination_e.val())));
+            var text = TABS.gps.declinationDisplay(parseFloat(mag_declination_e.val()));
+            $('.tab-gps .mag_declination_dm p').text(text);
+            $('.tab-gps .mag_declination_dm').toggle(text !== '');
         }
         mag_declination_e.on('input change', showDeclination);
         showDeclination();
