@@ -187,7 +187,7 @@ TABS.gps.initialize = function (callback) {
         gps_ubx_sbas_e.val(GPS_CONFIG.ublox_sbas);
 
         var mag_declination_e = $('.tab-gps input[name="mag_declination"]');
-        mag_declination_e.val(COMPASS_CONFIG.mag_declination.toFixed(1));
+        mag_declination_e.val((TABS.gps.declinationTenths(COMPASS_CONFIG.mag_declination) / 10).toFixed(1));
         mag_declination_e.on('change', function () {
             // the board keeps tenths of a degree: show the rounded value before Save
             const tenths = TABS.gps.declinationTenths(parseFloat(mag_declination_e.val()));

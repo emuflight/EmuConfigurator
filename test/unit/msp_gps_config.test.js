@@ -11,7 +11,7 @@ function context(apiVersion) {
         {
             MSP: {},
             CONFIG: { apiVersion },
-            GPS_CONFIG: { provider: 1, ublox_sbas: 2, auto_config: 1, auto_baud: 0, home_point_once: 1, ublox_use_galileo: 1 },
+            GPS_CONFIG: { provider: 1, ublox_sbas: 2, auto_config: 1, auto_baud: 0, home_point_once: 1, ublox_use_galileo: 0 },
             GPS_DATA: { fix: 0, numSat: 0, lat: 0, lon: 0, alt: 0, speed: 0, ground_course: 0, dop: 0 },
         });
 }
@@ -41,14 +41,14 @@ test('SET_GPS_CONFIG on API 1.55.0 sends the four original bytes', () => {
 });
 
 test('SET_GPS_CONFIG on API 1.55.1 appends home-once and Galileo', () => {
-    assert.deepEqual(encode('1.55.1'), [1, 2, 1, 0, 1, 1]);
+    assert.deepEqual(encode('1.55.1'), [1, 2, 1, 0, 1, 0]);
 });
 
 test('GPS_CONFIG reply of four bytes on API 1.55.0 leaves the new fields untouched', () => {
     const ctx = parse('1.55.0', 'MSP_GPS_CONFIG', [1, 2, 1, 1]);
     assert.equal(run(ctx, 'GPS_CONFIG.auto_baud'), 1);
     assert.equal(run(ctx, 'GPS_CONFIG.home_point_once'), 1);      // unchanged initial value
-    assert.equal(run(ctx, 'GPS_CONFIG.ublox_use_galileo'), 1);
+    assert.equal(run(ctx, 'GPS_CONFIG.ublox_use_galileo'), 0);      // unchanged initial value
 });
 
 test('GPS_CONFIG reply of six bytes on API 1.55.1 reads home-once then Galileo', () => {
