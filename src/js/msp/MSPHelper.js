@@ -548,6 +548,8 @@ MspHelper.prototype.process_data = function(dataHandler) {
                         GPS_DATA.quality[i] = data.readU8();
                         GPS_DATA.cno[i] = data.readU8();
                     }
+                    // drop entries left from an earlier, longer reply
+                    GPS_DATA.chn.length = GPS_DATA.svid.length = GPS_DATA.quality.length = GPS_DATA.cno.length = numCh;
                 }
                 break;
 

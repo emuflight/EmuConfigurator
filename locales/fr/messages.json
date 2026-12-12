@@ -908,6 +908,9 @@
     "configurationGPSAutoConfig": {
         "message": "Config Auto"
     },
+    "gpsPowerCycleNote": {
+        "message": "<strong>Passer d'UBLOX à NMEA nécessite un cycle d'alimentation :</strong> après l'enregistrement, débranchez l'USB et la batterie de vol. Un récepteur u-blox conserve la sortie UBLOX seule jusqu'à la coupure de son alimentation."
+    },
     "configurationSerialRX": {
         "message": "Récepteur Série"
     },
@@ -1484,7 +1487,22 @@
         "message": "Vitesse"
     },
     "gpsSats": {
-        "message": "Satellites"
+        "message": "Satellites verrouillés:"
+    },
+    "gpsQualitySearching": {
+        "message": "Recherche"
+    },
+    "gpsQualityAcquired": {
+        "message": "Acquis"
+    },
+    "gpsQualityUnusable": {
+        "message": "Inutilisable"
+    },
+    "gpsQualityLocked": {
+        "message": "Verrouillé"
+    },
+    "gpsQualityFullyLocked": {
+        "message": "Totalement verrouillé"
     },
     "gpsDistToHome": {
         "message": "Distance Maison"
@@ -2265,7 +2283,7 @@
         "message": "Sauvetage GPS"
     },
     "failsafeGpsRescueUnavailable": {
-        "message": "Le Sauvetage GPS n'est pas disponible. Activez la fonction GPS dans l'onglet Configuration."
+        "message": "Le Sauvetage GPS n'est pas disponible. Activez la fonction GPS dans l'onglet GPS."
     },
     "failsafeGpsRescueUnavailableProcedureSet": {
         "message": "Avertissement : la procédure de failsafe enregistrée est le Sauvetage GPS, mais le GPS est désactivé. Sélectionnez une autre procédure pour la modifier."

@@ -947,6 +947,9 @@
     "configurationGPSAutoConfig": {
         "message": "自動設定"
     },
+    "gpsPowerCycleNote": {
+        "message": "<strong>UBLOXからNMEAへの切り替えには電源の入れ直しが必要です:</strong> 保存後、USBとフライトバッテリーを外してください。u-bloxレシーバーは電源が切れるまでUBLOX専用の出力を維持します。"
+    },
     "configurationSerialRX": {
         "message": "シリアル受信機"
     },
@@ -1580,7 +1583,7 @@
         "message": "速度"
     },
     "gpsSats": {
-        "message": "衛星数"
+        "message": "捕捉衛星数:"
     },
     "gpsDistToHome": {
         "message": "離陸地点からの距離"
@@ -1595,7 +1598,22 @@
         "message": "衛星ID"
     },
     "gpsSignalQty": {
-        "message": "個数"
+        "message": "品質"
+    },
+    "gpsQualitySearching": {
+        "message": "探索中"
+    },
+    "gpsQualityAcquired": {
+        "message": "捕捉"
+    },
+    "gpsQualityUnusable": {
+        "message": "使用不可"
+    },
+    "gpsQualityLocked": {
+        "message": "ロック"
+    },
+    "gpsQualityFullyLocked": {
+        "message": "完全ロック"
     },
     "motorsVoltage": {
         "message": "電圧"
@@ -2478,7 +2496,7 @@
         "message": "GPS レスキュー"
     },
     "failsafeGpsRescueUnavailable": {
-        "message": "GPS レスキューは利用できません。基本設定タブで GPS 機能を有効にしてください。"
+        "message": "GPS レスキューは利用できません。GPS タブで GPS 機能を有効にしてください。"
     },
     "failsafeGpsRescueUnavailableProcedureSet": {
         "message": "警告: 保存されている Failsafe 手順は GPS レスキューですが、GPS が無効です。変更するには別の手順を選択してください。"

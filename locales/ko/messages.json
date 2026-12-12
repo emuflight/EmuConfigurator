@@ -944,6 +944,9 @@
     "configurationGPSAutoConfig": {
         "message": "자동 설정"
     },
+    "gpsPowerCycleNote": {
+        "message": "<strong>UBLOX에서 NMEA로 전환하려면 전원을 껐다 켜야 합니다:</strong> 저장한 후 USB와 비행 배터리를 분리하세요. u-blox 수신기는 전원이 끊길 때까지 UBLOX 전용 출력을 유지합니다."
+    },
     "configurationSerialRX": {
         "message": "시리얼 수신기"
     },
@@ -1619,7 +1622,7 @@
         "message": "속도"
     },
     "gpsSats": {
-        "message": "위성 수"
+        "message": "고정 위성 수:"
     },
     "gpsDistToHome": {
         "message": "홈 거리"
@@ -1635,6 +1638,21 @@
     },
     "gpsSignalQty": {
         "message": "품질"
+    },
+    "gpsQualitySearching": {
+        "message": "탐색 중"
+    },
+    "gpsQualityAcquired": {
+        "message": "획득"
+    },
+    "gpsQualityUnusable": {
+        "message": "사용 불가"
+    },
+    "gpsQualityLocked": {
+        "message": "고정"
+    },
+    "gpsQualityFullyLocked": {
+        "message": "완전 고정"
     },
     "motorsVoltage": {
         "message": "전압"
@@ -2559,7 +2577,7 @@
         "message": "GPS 구조"
     },
     "failsafeGpsRescueUnavailable": {
-        "message": "GPS 구조를 사용할 수 없습니다. 구성 탭에서 GPS 기능을 켜세요."
+        "message": "GPS 구조를 사용할 수 없습니다. GPS 탭에서 GPS 기능을 켜세요."
     },
     "failsafeGpsRescueUnavailableProcedureSet": {
         "message": "경고: 저장된 failsafe 절차가 GPS 구조이지만 GPS가 꺼져 있습니다. 변경하려면 다른 절차를 선택하세요."

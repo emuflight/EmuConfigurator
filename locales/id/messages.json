@@ -800,8 +800,8 @@
     "configurationGPSubxSbas": {
         "message": "Tipe Ground Assistance"
     },
-    "configurationGPSHelp": {
-        "message": "<strong>Catatan:</strong> Ingat untuk konfigurasi sebuah Port Serial (melalui tab Port) ketika menggunakan fitur GPS."
+    "gpsPowerCycleNote": {
+        "message": "<strong>Beralih dari UBLOX ke NMEA memerlukan siklus daya:</strong> setelah menyimpan, cabut USB dan baterai penerbangan. Penerima u-blox mempertahankan keluaran khusus UBLOX sampai kehilangan daya."
     },
     "configurationSerialRX": {
         "message": "Provider receiver serial"
@@ -1359,7 +1359,22 @@
         "message": "Kecepatan:"
     },
     "gpsSats": {
-        "message": "Sat:"
+        "message": "Sat terkunci:"
+    },
+    "gpsQualitySearching": {
+        "message": "Mencari"
+    },
+    "gpsQualityAcquired": {
+        "message": "Diperoleh"
+    },
+    "gpsQualityUnusable": {
+        "message": "Tidak dapat dipakai"
+    },
+    "gpsQualityLocked": {
+        "message": "Terkunci"
+    },
+    "gpsQualityFullyLocked": {
+        "message": "Terkunci penuh"
     },
     "gpsDistToHome": {
         "message": "Jarak ke Rumah:"
@@ -2087,7 +2102,7 @@
         "message": "Rescue GPS"
     },
     "failsafeGpsRescueUnavailable": {
-        "message": "Rescue GPS tidak tersedia. Aktifkan fitur GPS di tab Konfigurasi."
+        "message": "Rescue GPS tidak tersedia. Aktifkan fitur GPS di tab GPS."
     },
     "failsafeGpsRescueUnavailableProcedureSet": {
         "message": "Peringatan: prosedur failsafe yang tersimpan adalah Rescue GPS, tetapi GPS dinonaktifkan. Pilih prosedur lain untuk mengubahnya."

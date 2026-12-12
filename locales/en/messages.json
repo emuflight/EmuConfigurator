@@ -1187,8 +1187,11 @@
     "configurationGPSUseGalileo": {
         "message": "Use Galileo (u-blox)"
     },
+    "gpsPowerCycleNote": {
+        "message": "<strong>UBLOX to NMEA needs a power cycle:</strong> after you save, unplug USB and the flight battery. A u-blox receiver keeps UBLOX-only output until it loses power."
+    },
     "configurationGPSHelp": {
-        "message": "<strong>Note:</strong> Remember to configure a Serial Port (via Ports tab) when using GPS feature."
+        "message": "<strong>Note:</strong> Set the GPS port and baud rate on the Ports tab. UBLOX finds the receiver's rate by itself. NMEA needs the same rate as the receiver, or Auto Baud on."
     },
     "configurationSerialRX": {
         "message": "Serial Receiver Provider"
@@ -2058,7 +2061,7 @@
         "message": "Speed:"
     },
     "gpsSats": {
-        "message": "Sats:"
+        "message": "Sats locked:"
     },
     "gpsDistToHome": {
         "message": "Dist to Home:"
@@ -2073,7 +2076,25 @@
         "message": "Sat ID"
     },
     "gpsSignalQty": {
-        "message": "Qty"
+        "message": "Quality"
+    },
+    "gpsSignalGnss": {
+        "message": "GNSS"
+    },
+    "gpsQualitySearching": {
+        "message": "Searching"
+    },
+    "gpsQualityAcquired": {
+        "message": "Acquired"
+    },
+    "gpsQualityUnusable": {
+        "message": "Unusable"
+    },
+    "gpsQualityLocked": {
+        "message": "Locked"
+    },
+    "gpsQualityFullyLocked": {
+        "message": "Fully locked"
     },
     "motorsVoltage": {
         "message": "Voltage:"
@@ -3467,7 +3488,7 @@
         "message": "GPS Rescue"
     },
     "failsafeGpsRescueUnavailable": {
-        "message": "GPS Rescue is unavailable. Enable the GPS feature on the Configuration tab."
+        "message": "GPS Rescue is unavailable. Enable the GPS feature on the GPS tab."
     },
     "failsafeGpsRescueUnavailableProcedureSet": {
         "message": "Warning: the stored failsafe procedure is GPS Rescue, but GPS is disabled. Select another procedure to change it."
