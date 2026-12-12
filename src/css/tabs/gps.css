@@ -207,6 +207,18 @@ progress[value]::-webkit-progress-value {
     border-bottom: 1px solid var(--subtleAccent);
 }
 
+.tab-gps .gps_config .gps_declination .number {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: none;
+}
+
+.tab-gps .gps_config .gps_protocol_line {
+    margin-top: 5px;
+    padding-top: 5px;
+    border-top: 1px solid var(--subtleAccent);
+}
+
 .tab-gps .gps_config .number:last-child {
     margin-bottom: 0;
     padding-bottom: 0;
