@@ -82,9 +82,14 @@ TABS.gps.initialize = function (callback) {
     function setup_settings() {
         const GPS_PROVIDER_NMEA = 0;
         const GPS_PROVIDER_UBLOX = 1;
-        // provider the FC booted with; selects the satellite row layout
+        // provider the FC booted with; selects the satellite row layout, and firmware below the GPS parity API keeps UBX-only output until the receiver loses power
         const savedProvider = GPS_CONFIG.provider;
         receiverIsNmea = savedProvider === GPS_PROVIDER_NMEA;
+
+        function needsPowerCycle() {
+            const legacyFirmware = !semver.gte(CONFIG.apiVersion, API_VERSION_GPS_PARITY);
+            return legacyFirmware && savedProvider === GPS_PROVIDER_UBLOX && GPS_CONFIG.provider === GPS_PROVIDER_NMEA;
+        }
 
         function checkUpdateGpsControls() {
             $('.tab-gps .gpsSettings').toggle(FEATURE_CONFIG.features.isEnabled('GPS'));
@@ -131,6 +136,7 @@ TABS.gps.initialize = function (callback) {
             const isUblox = GPS_CONFIG.provider === GPS_PROVIDER_UBLOX;
             const hasExtension = semver.gte(CONFIG.apiVersion, API_VERSION_GPS_PARITY);
             $('.tab-gps .select.gps_ublox_use_galileo').toggle(isUblox && hasExtension);
+            $('.tab-gps .gps_power_cycle').toggle(!hasExtension);
             $('.tab-gps .gps_ubx_sbas').closest('.line').toggle(isUblox);
         }
 
@@ -195,6 +201,7 @@ TABS.gps.initialize = function (callback) {
         $('.tab-gps a.save').click(function () {
             // keep the chain alive if the user switches tabs before EEPROM_WRITE completes
             var protectedSaveToken = MSP.beginProtectedSave();
+            var powerCycle = needsPowerCycle();
 
             GPS_CONFIG.auto_baud = $('.tab-gps input[name="gps_auto_baud"]').is(':checked') ? 1 : 0;
             GPS_CONFIG.auto_config = $('.tab-gps input[name="gps_auto_config"]').is(':checked') ? 1 : 0;
@@ -222,6 +229,9 @@ TABS.gps.initialize = function (callback) {
 
             function reboot() {
                 GUI.log(i18n.getMessage('configurationEepromSaved'));
+                if (powerCycle) {
+                    GUI.log(i18n.getMessage('gpsPowerCycleNote'));
+                }
 
                 GUI.tab_switch_cleanup(function() {
                     MSP.send_message(MSPCodes.MSP_SET_REBOOT, false, false);
