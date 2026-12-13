@@ -1187,11 +1187,8 @@
     "configurationGPSUseGalileo": {
         "message": "Use Galileo (u-blox)"
     },
-    "gpsPowerCycleNote": {
-        "message": "<strong>UBLOX to NMEA needs a power cycle:</strong> after you save, unplug USB and the flight battery. A u-blox receiver keeps UBLOX-only output until it loses power."
-    },
     "configurationGPSHelp": {
-        "message": "<strong>Note:</strong> Set the GPS port and baud rate on the Ports tab. UBLOX finds the receiver's rate by itself. NMEA needs the same rate as the receiver, or Auto Baud on."
+        "message": "<strong>Note:</strong> Set the GPS port and baud rate on the Ports tab. Recommended: UBLOX with Auto Config ON and Auto Baud OFF, the board finds and configures the receiver. NMEA with Auto Baud ON, or the same baud rate as the receiver; a u-blox receiver in NMEA mode also needs Auto Config ON, or its NMEA output stays off."
     },
     "configurationSerialRX": {
         "message": "Serial Receiver Provider"

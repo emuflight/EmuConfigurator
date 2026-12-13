@@ -82,13 +82,9 @@ TABS.gps.initialize = function (callback) {
     function setup_settings() {
         const GPS_PROVIDER_NMEA = 0;
         const GPS_PROVIDER_UBLOX = 1;
-        // provider the FC booted with; a u-blox receiver keeps UBX-only output until it loses power
+        // provider the FC booted with; selects the satellite row layout
         const savedProvider = GPS_CONFIG.provider;
         receiverIsNmea = savedProvider === GPS_PROVIDER_NMEA;
-
-        function needsPowerCycle() {
-            return savedProvider === GPS_PROVIDER_UBLOX && GPS_CONFIG.provider === GPS_PROVIDER_NMEA;
-        }
 
         function checkUpdateGpsControls() {
             $('.tab-gps .gpsSettings').toggle(FEATURE_CONFIG.features.isEnabled('GPS'));
@@ -130,11 +126,10 @@ TABS.gps.initialize = function (callback) {
             gps_protocol_e.append('<option value="' + i + '">' + gpsProtocols[i] + '</option>');
         }
 
-        // u-blox only: auto config, Galileo and the ground assistance type configure the receiver over UBX
+        // u-blox only: Galileo, SBAS and the ground assistance type configure the receiver over UBX
         function updateProviderControls() {
             const isUblox = GPS_CONFIG.provider === GPS_PROVIDER_UBLOX;
             const hasExtension = semver.gte(CONFIG.apiVersion, API_VERSION_GPS_PARITY);
-            $('.tab-gps .select.gps_auto_config').toggle(isUblox);
             $('.tab-gps .select.gps_ublox_use_galileo').toggle(isUblox && hasExtension);
             $('.tab-gps .gps_ubx_sbas').closest('.line').toggle(isUblox);
         }
@@ -200,7 +195,6 @@ TABS.gps.initialize = function (callback) {
         $('.tab-gps a.save').click(function () {
             // keep the chain alive if the user switches tabs before EEPROM_WRITE completes
             var protectedSaveToken = MSP.beginProtectedSave();
-            var powerCycle = needsPowerCycle();
 
             GPS_CONFIG.auto_baud = $('.tab-gps input[name="gps_auto_baud"]').is(':checked') ? 1 : 0;
             GPS_CONFIG.auto_config = $('.tab-gps input[name="gps_auto_config"]').is(':checked') ? 1 : 0;
@@ -228,9 +222,6 @@ TABS.gps.initialize = function (callback) {
 
             function reboot() {
                 GUI.log(i18n.getMessage('configurationEepromSaved'));
-                if (powerCycle) {
-                    GUI.log(i18n.getMessage('gpsPowerCycleNote'));
-                }
 
                 GUI.tab_switch_cleanup(function() {
                     MSP.send_message(MSPCodes.MSP_SET_REBOOT, false, false);

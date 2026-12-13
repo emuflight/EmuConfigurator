@@ -935,9 +935,6 @@
     "configurationGPSAutoConfig": {
         "message": "Automatska konfiguracija"
     },
-    "gpsPowerCycleNote": {
-        "message": "<strong>Prelazak s UBLOX na NMEA zahtijeva isključivanje napajanja:</strong> nakon spremanja odspojite USB i bateriju za let. U-blox prijamnik zadržava izlaz samo u UBLOX formatu dok ne ostane bez napajanja."
-    },
     "configurationSerialRX": {
         "message": "Protokol serijskog prijemnika"
     },

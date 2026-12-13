@@ -944,9 +944,6 @@
     "configurationGPSAutoConfig": {
         "message": "自动设置"
     },
-    "gpsPowerCycleNote": {
-        "message": "<strong>从 UBLOX 切换到 NMEA 需要重新上电：</strong>保存后，拔掉 USB 和飞行电池。u-blox 接收器在断电之前会一直保持仅 UBLOX 输出。"
-    },
     "configurationSerialRX": {
         "message": "串口接收机"
     },

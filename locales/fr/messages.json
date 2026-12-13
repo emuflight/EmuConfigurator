@@ -908,9 +908,6 @@
     "configurationGPSAutoConfig": {
         "message": "Config Auto"
     },
-    "gpsPowerCycleNote": {
-        "message": "<strong>Passer d'UBLOX à NMEA nécessite un cycle d'alimentation :</strong> après l'enregistrement, débranchez l'USB et la batterie de vol. Un récepteur u-blox conserve la sortie UBLOX seule jusqu'à la coupure de son alimentation."
-    },
     "configurationSerialRX": {
         "message": "Récepteur Série"
     },
