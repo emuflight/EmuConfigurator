@@ -23,7 +23,7 @@ function walk(dir, out) {
 function collectApiVersions() {
     const found = [];
     const compare = /semver\.(?:gte|gt|lte|lt|eq)\(\s*(?:FC\.)?CONFIG\.apiVersion\s*,\s*["'](\d+\.\d+\.\d+)["']/g;
-    const named = /[A-Z_]*API_VERSION\s*=\s*['"](\d+\.\d+\.\d+)['"]/g;
+    const named = /[A-Z_]*API_VERSION[A-Z_]*\s*=\s*['"](\d+\.\d+\.\d+)['"]/g;
     for (const file of walk(path.join(ROOT, 'src', 'js'), [])) {
         const text = fs.readFileSync(file, 'utf8');
         for (const re of [compare, named]) {

@@ -18,13 +18,26 @@ TABS.gps.satelliteRows = function (gps, isNmea) {
             continue;
         }
         rows.push({
-            gnss: hasGnss ? (GNSS_NAMES[gps.chn[i]] || '?') : '-',
+            // NMEA: the board stores GPS (GP talker) satellites only; u-blox with 16 or fewer entries has no constellation
+            gnss: hasGnss ? (GNSS_NAMES[gps.chn[i]] || '?') : (isNmea ? 'GPS' : '-'),
             id: gps.svid[i],
             qualityKey: isNmea ? null : QUALITY_KEYS[gps.quality[i] & 0x07],
             cno: gps.cno[i]
         });
     }
     return rows;
+};
+// The board keeps the declination in tenths of a degree (-1.1 degrees is -11 in the CLI): the field rounds to one decimal.
+TABS.gps.declinationTenths = function (degrees) {
+    return isFinite(degrees) ? Math.sign(degrees) * Math.round(Math.abs(degrees) * 10) : NaN;
+};
+// Value sent on Save: rounded to one decimal and held to +-180 degrees; an empty or invalid field keeps the current value.
+TABS.gps.declinationForSave = function (degrees, current) {
+    const tenths = TABS.gps.declinationTenths(degrees);
+    if (!isFinite(tenths)) {
+        return current;
+    }
+    return Math.max(-1800, Math.min(1800, tenths)) / 10;
 };
 TABS.gps.initialize = function (callback) {
     var self = this;
@@ -69,12 +82,13 @@ TABS.gps.initialize = function (callback) {
     function setup_settings() {
         const GPS_PROVIDER_NMEA = 0;
         const GPS_PROVIDER_UBLOX = 1;
-        // provider the FC booted with; a u-blox receiver keeps UBX-only output until it loses power
+        // provider the FC booted with; selects the satellite row layout, and firmware below the GPS parity API keeps UBX-only output until the receiver loses power
         const savedProvider = GPS_CONFIG.provider;
         receiverIsNmea = savedProvider === GPS_PROVIDER_NMEA;
 
         function needsPowerCycle() {
-            return savedProvider === GPS_PROVIDER_UBLOX && GPS_CONFIG.provider === GPS_PROVIDER_NMEA;
+            const legacyFirmware = !semver.gte(CONFIG.apiVersion, API_VERSION_GPS_PARITY);
+            return legacyFirmware && savedProvider === GPS_PROVIDER_UBLOX && GPS_CONFIG.provider === GPS_PROVIDER_NMEA;
         }
 
         function checkUpdateGpsControls() {
@@ -117,8 +131,27 @@ TABS.gps.initialize = function (callback) {
             gps_protocol_e.append('<option value="' + i + '">' + gpsProtocols[i] + '</option>');
         }
 
+        // u-blox only: Galileo, SBAS and the ground assistance type configure the receiver over UBX
+        function updateProviderControls() {
+            const isUblox = GPS_CONFIG.provider === GPS_PROVIDER_UBLOX;
+            const hasExtension = semver.gte(CONFIG.apiVersion, API_VERSION_GPS_PARITY);
+            $('.tab-gps .select.gps_ublox_use_galileo').toggle(isUblox && hasExtension);
+            $('.tab-gps .gps_power_cycle').toggle(!hasExtension);
+            $('.tab-gps .gps_ubx_sbas').closest('.line').toggle(isUblox);
+        }
+
         gps_protocol_e.change(function () {
             GPS_CONFIG.provider = parseInt($(this).val());
+            // defaults for the selected protocol, visible before Save; the user can change them
+            if (GPS_CONFIG.provider === GPS_PROVIDER_NMEA) {
+                // an NMEA receiver keeps its own rate: let the board search for it
+                $('.tab-gps input[name="gps_auto_baud"]').prop('checked', true).change(); // change() redraws the switch
+            } else {
+                // a u-blox receiver is found and configured by the board
+                $('.tab-gps input[name="gps_auto_baud"]').prop('checked', false).change();
+                $('.tab-gps input[name="gps_auto_config"]').prop('checked', true).change();
+            }
+            updateProviderControls();
         });
 
         gps_protocol_e.val(GPS_CONFIG.provider);
@@ -127,6 +160,12 @@ TABS.gps.initialize = function (callback) {
         $('input[name="gps_auto_config"]').prop('checked', GPS_CONFIG.auto_config === 1);
         $('.select.gps_auto_baud').show();
         $('.select.gps_auto_config').show();
+        if (semver.gte(CONFIG.apiVersion, API_VERSION_GPS_PARITY)) {
+            $('.tab-gps input[name="gps_set_home_point_once"]').prop('checked', GPS_CONFIG.home_point_once === 1);
+            $('.tab-gps input[name="gps_ublox_use_galileo"]').prop('checked', GPS_CONFIG.ublox_use_galileo === 1);
+            $('.select.gps_set_home_point_once').show();
+        }
+        updateProviderControls();
 
         var gps_baudrate_e = $('.tab-gps select.gps_baudrate');
         for (var i = 0; i < gpsBaudRates.length; i++) {
@@ -148,7 +187,15 @@ TABS.gps.initialize = function (callback) {
 
         gps_ubx_sbas_e.val(GPS_CONFIG.ublox_sbas);
 
-        $('.tab-gps input[name="mag_declination"]').val(COMPASS_CONFIG.mag_declination.toFixed(2));
+        var mag_declination_e = $('.tab-gps input[name="mag_declination"]');
+        mag_declination_e.val((TABS.gps.declinationTenths(COMPASS_CONFIG.mag_declination) / 10).toFixed(1));
+        mag_declination_e.on('change', function () {
+            // the board keeps tenths of a degree: show the rounded value before Save
+            const tenths = TABS.gps.declinationTenths(parseFloat(mag_declination_e.val()));
+            if (isFinite(tenths)) {
+                mag_declination_e.val((tenths / 10).toFixed(1));
+            }
+        });
         checkUpdateGpsControls();
 
         $('.tab-gps a.save').click(function () {
@@ -158,7 +205,11 @@ TABS.gps.initialize = function (callback) {
 
             GPS_CONFIG.auto_baud = $('.tab-gps input[name="gps_auto_baud"]').is(':checked') ? 1 : 0;
             GPS_CONFIG.auto_config = $('.tab-gps input[name="gps_auto_config"]').is(':checked') ? 1 : 0;
-            COMPASS_CONFIG.mag_declination = parseFloat($('.tab-gps input[name="mag_declination"]').val());
+            if (semver.gte(CONFIG.apiVersion, API_VERSION_GPS_PARITY)) {
+                GPS_CONFIG.home_point_once = $('.tab-gps input[name="gps_set_home_point_once"]').is(':checked') ? 1 : 0;
+                GPS_CONFIG.ublox_use_galileo = $('.tab-gps input[name="gps_ublox_use_galileo"]').is(':checked') ? 1 : 0;
+            }
+            COMPASS_CONFIG.mag_declination = TABS.gps.declinationForSave(parseFloat($('.tab-gps input[name="mag_declination"]').val()), COMPASS_CONFIG.mag_declination);
 
             function save_feature_config() {
                 MSP.send_message(MSPCodes.MSP_SET_FEATURE_CONFIG, mspHelper.crunch(MSPCodes.MSP_SET_FEATURE_CONFIG), false, save_gps_config);
