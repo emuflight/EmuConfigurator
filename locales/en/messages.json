@@ -1188,7 +1188,7 @@
         "message": "Use Galileo (u-blox)"
     },
     "configurationGPSHelp": {
-        "message": "<strong>Note:</strong> Set the GPS port and baud rate on the Ports tab. Recommended: UBLOX with Auto Config ON and Auto Baud OFF, the board finds and configures the receiver. NMEA with Auto Baud ON, or the same baud rate as the receiver; a u-blox receiver in NMEA mode also needs Auto Config ON, or its NMEA output stays off."
+        "message": "<strong>Note:</strong> Set the GPS port and baud rate on the Ports tab.<br>UBLOX: Auto Config ON, Auto Baud OFF (The flight controller finds and configures the receiver).<br>NMEA: Auto Baud ON, or match the receiver's baud rate. A u-blox receiver in NMEA mode: Auto Config ON, or its NMEA output may stay off."
     },
     "configurationSerialRX": {
         "message": "Serial Receiver Provider"
