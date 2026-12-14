@@ -27,7 +27,15 @@ var Beepers = function (config, supportedConditions) {
         {bit: 20, name: 'CAM_CONNECTION_OPEN', visible: true},
         {bit: 21, name: 'CAM_CONNECTION_CLOSE', visible: true},
         {bit: 22, name: 'RC_SMOOTHING_INIT_FAIL', visible: true},
+        {bit: 23, name: 'ARMING_GPS_NO_FIX', visible: true},
     ];
+
+    // Firmware before API 1.55.1 has no beeper at bit 23.
+    if (!semver.gte(config.apiVersion, API_VERSION_GPS_PARITY)) {
+        beepers = beepers.filter(function (beeper) {
+            return beeper.name !== 'ARMING_GPS_NO_FIX';
+        });
+    }
 
     if (supportedConditions) {
         self._beepers = [];

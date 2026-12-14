@@ -1088,6 +1088,9 @@
     "beeperARMING_GPS_FIX": {
         "message": "Beep a special tone when arming the board and GPS has fix"
     },
+    "beeperARMING_GPS_NO_FIX": {
+        "message": "Beep a special tone when arming the board and GPS has no fix"
+    },
     "beeperBAT_CRIT_LOW": {
         "message": "Longer warning beeps when battery is critically low (repeats)"
     },
@@ -1178,11 +1181,17 @@
     "configurationGPSAutoConfig": {
         "message": "Auto Config"
     },
+    "configurationGPSHomePointOnce": {
+        "message": "Set home point only once"
+    },
+    "configurationGPSUseGalileo": {
+        "message": "Use Galileo (u-blox)"
+    },
     "gpsPowerCycleNote": {
         "message": "<strong>UBLOX to NMEA needs a power cycle:</strong> after you save, unplug USB and the flight battery. A u-blox receiver keeps UBLOX-only output until it loses power."
     },
     "configurationGPSHelp": {
-        "message": "<strong>Note:</strong> Set the GPS port and baud rate on the Ports tab. UBLOX finds the receiver's rate by itself. NMEA needs the same rate as the receiver, or Auto Baud on."
+        "message": "<strong>Note:</strong> Set the GPS port and baud rate on the Ports tab.<br>UBLOX: Auto Config ON, Auto Baud OFF (The flight controller finds and configures the receiver).<br>NMEA: Auto Baud ON, or match the receiver's baud rate. A u-blox receiver in NMEA mode: Auto Config ON, or its NMEA output may stay off."
     },
     "configurationSerialRX": {
         "message": "Serial Receiver Provider"
@@ -2076,7 +2085,7 @@
         "message": "Quality"
     },
     "gpsSignalGnss": {
-        "message": "GNSS"
+        "message": "Constellation"
     },
     "gpsQualitySearching": {
         "message": "Searching"

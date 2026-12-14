@@ -11,6 +11,11 @@ function rows(chn, svid, quality, nmea) {
     return JSON.parse(run(ctx, `JSON.stringify(TABS.gps.satelliteRows(g, ${nmea}))`));
 }
 
+test('NMEA entries are GPS satellites: the constellation shows GPS', () => {
+    const r = rows([0, 1, 2], [5, 6, 7], [0, 0, 0], true);
+    assert.deepEqual(r.map((x) => x.gnss), ['GPS', 'GPS', 'GPS']);
+});
+
 test('16 or fewer entries: no constellation, every entry kept', () => {
     const r = rows([0, 1, 2], [5, 6, 7], [4, 4, 4], false);
     assert.equal(r.length, 3);
