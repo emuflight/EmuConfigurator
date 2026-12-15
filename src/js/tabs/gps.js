@@ -2,11 +2,11 @@
 
 TABS.gps = {};
 
-// The SBAS dropdown entries by option value. "None" (value 5) exists from API 1.55.1; older firmware rejects it.
+// The SBAS dropdown entries by option value, as locale message keys. "None" (value 5) exists from API 1.55.1; older firmware rejects it.
 TABS.gps.sbasModes = function (apiVersion) {
-    const modes = ['Auto-detect', 'European EGNOS', 'North American WAAS', 'Japanese MSAS', 'Indian GAGAN'];
+    const modes = ['gpsSbasAutoDetect', 'gpsSbasEuropeanEGNOS', 'gpsSbasNorthAmericanWAAS', 'gpsSbasJapaneseMSAS', 'gpsSbasIndianGAGAN'];
     if (semver.gte(apiVersion, API_VERSION_GPS_PARITY)) {
-        modes.push('None');
+        modes.push('gpsSbasNone');
     }
     return modes;
 };
@@ -181,7 +181,7 @@ TABS.gps.initialize = function (callback) {
 
         var gps_ubx_sbas_e = $('.tab-gps select.gps_ubx_sbas');
         for (var i = 0; i < gpsSbas.length; i++) {
-            gps_ubx_sbas_e.append('<option value="' + i + '">' + gpsSbas[i] + '</option>');
+            gps_ubx_sbas_e.append($('<option>').val(i).text(i18n.getMessage(gpsSbas[i])));
         }
 
         gps_ubx_sbas_e.change(function () {
