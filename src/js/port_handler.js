@@ -9,17 +9,21 @@ var usbDevices = { filters: [
     { 'vendorId': 11836, 'productId': 57105 } // AT32 DFU Bootloader
 ] };
 
-// USB VID:PID pairs (lowercase hex, as reported by the serialport package) of
-// the native USB VCP of the MCUs EmuFlight runs on: ST, GD32, AT32 and APM32.
-// Generic USB-serial adapters (FTDI, CP210x, CH340) are left out on purpose: the
-// same chips sit on GPS modules, radios and other non-FC devices, so a match
-// would not identify an FC. Used to rank candidates, never to exclude: an FC
-// with another VID:PID stays selectable.
-var FC_SERIAL_DEVICES = [
-    ['0483', '5740'], // STM32 VCP
-    ['28e9', '0189'], // GD32 VCP
-    ['2e3c', '5740'], // AT32 VCP
-    ['314b', '0106'] // APM32 VCP
+// USB vendor IDs (lowercase hex, as reported by the serialport package) that an FC
+// enumerates as. This is the allow-list for auto-connect and auto-select: a port that
+// reports USB identity is a candidate only when its vendor is listed. Any other USB serial
+// device is never picked automatically; it stays selectable by hand. Same approach as the
+// Betaflight Configurator, which lists vendor IDs.
+// EmuFlight's own USB descriptors use 0483 (STM32 F4, F7, H7, G4 and clones that reuse the
+// ST descriptors) and 2e3c (AT32). 28e9 (GigaDevice) and 314b (Geehy) cover GD32 and APM32
+// parts that report their own vendor ID. 10c4 (Silicon Labs CP210x) covers boards with that
+// USB-serial bridge, as in Betaflight.
+var FC_SERIAL_VENDORS = [
+    '0483', // STMicroelectronics
+    '28e9', // GigaDevice
+    '2e3c', // Artery
+    '314b', // Geehy
+    '10c4'  // Silicon Labs CP210x bridge
 ];
 
 // Linux Bluetooth RFCOMM device paths -- excluded from auto-connect/auto-select
@@ -262,29 +266,33 @@ PortHandler.absorb_resolved_ports = function (new_ports, fc_candidates, unambigu
     }
 };
 
-PortHandler.is_known_fc_serial = function (port) {
+// True when the port reports a USB vendor ID (the serialport list did not drop it).
+PortHandler.has_usb_identity = function (port) {
     var info = this.port_info[port];
-    if (!info || !info.vendorId || !info.productId) {
-        return false;
-    }
-    var vid = String(info.vendorId).toLowerCase();
-    var pid = String(info.productId).toLowerCase();
-    return FC_SERIAL_DEVICES.some(function (id) {
-        return id[0] === vid && id[1] === pid;
-    });
+    return !!(info && info.vendorId);
 };
 
-// Excludes known non-FC device paths (see NON_FC_PORT_PATTERN) from a
-// newly-appeared port list, so a Bluetooth RFCOMM device never gets
-// auto-selected in place of the FC re-enumerating after a reboot. When at
-// least one remaining port has a known FC VID:PID, only those are candidates,
-// so another serial device that appears at the same time no longer makes the
-// set ambiguous. Ports with other or unknown IDs are kept when no known FC
-// port is present, so an FC with an unlisted VID:PID still auto-selects.
+PortHandler.is_known_fc_serial = function (port) {
+    if (!this.has_usb_identity(port)) {
+        return false;
+    }
+    return FC_SERIAL_VENDORS.indexOf(String(this.port_info[port].vendorId).toLowerCase()) !== -1;
+};
+
+// Picks the ports auto-connect and auto-select may use from a newly-appeared port list.
+// Linux Bluetooth RFCOMM paths (see NON_FC_PORT_PATTERN) never qualify, so a Bluetooth
+// service registering mid-reboot is not picked in place of the FC. A port that reports a
+// USB vendor ID qualifies only when the vendor is in FC_SERIAL_VENDORS. A port with no
+// USB identity data (a failed port list, the filesystem fallback) cannot be judged and
+// stays a candidate, unless a known FC port is present: then only the known ports remain,
+// so another serial device that appears at the same time no longer makes the set ambiguous.
 PortHandler.resolve_fc_candidates = function (new_ports) {
     var self = this;
     var fc_candidates = new_ports.filter(function (port) {
-        return !NON_FC_PORT_PATTERN.test(port);
+        if (NON_FC_PORT_PATTERN.test(port)) {
+            return false;
+        }
+        return !self.has_usb_identity(port) || self.is_known_fc_serial(port);
     });
 
     var known = fc_candidates.filter(function (port) {
