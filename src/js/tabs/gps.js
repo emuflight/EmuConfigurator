@@ -2,6 +2,15 @@
 
 TABS.gps = {};
 
+// The SBAS dropdown entries by option value, as locale message keys. "None" (value 5) exists from API 1.55.1; older firmware rejects it.
+TABS.gps.sbasModes = function (apiVersion) {
+    const modes = ['gpsSbasAutoDetect', 'gpsSbasEuropeanEGNOS', 'gpsSbasNorthAmericanWAAS', 'gpsSbasJapaneseMSAS', 'gpsSbasIndianGAGAN'];
+    if (semver.gte(apiVersion, API_VERSION_GPS_PARITY)) {
+        modes.push('gpsSbasNone');
+    }
+    return modes;
+};
+
 // More than 16 SV info entries means chn is a u-blox gnssId and 255 marks an unused entry;
 // with 16 or fewer entries chn is a receiver channel or an index, so no constellation is shown.
 TABS.gps.satelliteRows = function (gps, isNmea) {
@@ -118,13 +127,7 @@ TABS.gps.initialize = function (callback) {
             '9600'
         ];
 
-        var gpsSbas = [
-            'Auto-detect',
-            'European EGNOS',
-            'North American WAAS',
-            'Japanese MSAS',
-            'Indian GAGAN'
-        ];
+        var gpsSbas = TABS.gps.sbasModes(CONFIG.apiVersion);
 
         var gps_protocol_e = $('.tab-gps select.gps_protocol');
         for (var i = 0; i < gpsProtocols.length; i++) {
@@ -178,7 +181,7 @@ TABS.gps.initialize = function (callback) {
 
         var gps_ubx_sbas_e = $('.tab-gps select.gps_ubx_sbas');
         for (var i = 0; i < gpsSbas.length; i++) {
-            gps_ubx_sbas_e.append('<option value="' + i + '">' + gpsSbas[i] + '</option>');
+            gps_ubx_sbas_e.append($('<option>').val(i).text(i18n.getMessage(gpsSbas[i])));
         }
 
         gps_ubx_sbas_e.change(function () {
