@@ -7,6 +7,11 @@ TABS.failsafe.rescueGroundSpeedMin = function (apiVersion) {
     return semver.gte(apiVersion, API_VERSION_GPS_PARITY) ? 2.00 : 0.30;
 };
 
+// Sets the minimum on the ground speed input and returns the input.
+TABS.failsafe.setRescueGroundSpeedMin = function (input, apiVersion) {
+    return input.attr('min', TABS.failsafe.rescueGroundSpeedMin(apiVersion));
+};
+
 TABS.failsafe.initialize = function (callback, scrollPosition) {
     var self = this;
 
@@ -277,8 +282,7 @@ TABS.failsafe.initialize = function (callback, scrollPosition) {
         $('input[name="gps_rescue_angle"]').val(GPS_RESCUE.angle);
         $('input[name="gps_rescue_initial_altitude"]').val(GPS_RESCUE.initialAltitude);
         $('input[name="gps_rescue_descent_distance"]').val(GPS_RESCUE.descentDistance);
-        $('input[name="gps_rescue_ground_speed"]')
-            .attr('min', TABS.failsafe.rescueGroundSpeedMin(CONFIG.apiVersion))
+        TABS.failsafe.setRescueGroundSpeedMin($('input[name="gps_rescue_ground_speed"]'), CONFIG.apiVersion)
             .val((GPS_RESCUE.rescueGroundspeed / 100).toFixed(2));
         $('input[name="gps_rescue_throttle_min"]').val(GPS_RESCUE.throttleMin);
         $('input[name="gps_rescue_throttle_max"]').val(GPS_RESCUE.throttleMax);
