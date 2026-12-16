@@ -2625,6 +2625,11 @@ TABS.pid_tuning.initialize = function(callback) {
                         // Call refresh() directly instead of triggering DOM click
                         // to avoid tight coupling with UI elements.
                         setTimeout(function() {
+                            // The plain-save refresh skips when the user switched tabs: refresh() would run the
+                            // other tab's cleanup. The preset (dynamic filter) refresh is unchanged.
+                            if (!dynamicFilterWasModded && GUI.active_tab !== 'pid_tuning') {
+                                return;
+                            }
                             self.refresh(function() {
                                 GUI.log(i18n.getMessage('pidTuningDataRefreshed'));
                             });
