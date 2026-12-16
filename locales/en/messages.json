@@ -1175,6 +1175,24 @@
     "configurationGPSubxSbas": {
         "message": "Ground Assistance Type"
     },
+    "gpsSbasAutoDetect": {
+        "message": "Auto-detect"
+    },
+    "gpsSbasEuropeanEGNOS": {
+        "message": "European EGNOS"
+    },
+    "gpsSbasNorthAmericanWAAS": {
+        "message": "North American WAAS"
+    },
+    "gpsSbasJapaneseMSAS": {
+        "message": "Japanese MSAS"
+    },
+    "gpsSbasIndianGAGAN": {
+        "message": "Indian GAGAN"
+    },
+    "gpsSbasNone": {
+        "message": "None"
+    },
     "configurationGPSAutoBaud": {
         "message": "Auto Baud"
     },
