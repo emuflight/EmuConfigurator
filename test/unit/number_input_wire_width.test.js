@@ -102,14 +102,24 @@ const WIRE = {
     },
 };
 
+// lenient count, independent of the tag parser: every "<input" tag (a quote-aware scan, so a ">" or "<"
+// inside a value does not end it) must contain a whole "type" attribute name set to number in any quoting or spacing
+function lenientCount(html) {
+    return stripNonMarkup(html).split(/<input\b/i).slice(1)
+        .map((chunk) => /^(?:[^>"']|"[^"]*"|'[^']*')*/.exec(chunk)[0])
+        .filter((tag) => /(?<![\w:.-])type\s*=\s*["']?number/i.test(decodeEntities(tag))).length;
+}
+
 function tabInputs(tab) {
     const html = fs.readFileSync(path.join(ROOT, 'src', 'tabs', tab + '.html'), 'utf8');
-    // lenient count, independent of the tag parser: every chunk that starts at "<input" and runs to the
-    // next "<" must contain type=number in any quoting or spacing (a ">" inside a value does not end it)
-    const lenient = stripNonMarkup(html).split(/<input\b/i).slice(1)
-        .filter((chunk) => /\btype\s*=\s*["']?number/i.test(decodeEntities(chunk.split('<')[0]))).length;
-    return { inputs: numberInputs(html), lenient };
+    return { inputs: numberInputs(html), lenient: lenientCount(html) };
 }
+
+test('lenient count respects attribute names and tag boundaries', () => {
+    assert.strictEqual(lenientCount('<input type="text" data-type="number" name="label">'), 0);
+    assert.strictEqual(lenientCount('<input title="a < b" type="number" name="x" min="0" max="1">'), 1);
+    assert.strictEqual(lenientCount('<input type = number name="a"><input type=\'number\' name="b">'), 2);
+});
 
 for (const tab of Object.keys(WIRE)) {
     test(tab + ': every number input has a wire width and a range inside it', () => {
