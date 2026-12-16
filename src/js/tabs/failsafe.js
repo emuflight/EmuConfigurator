@@ -2,6 +2,11 @@
 
 TABS.failsafe = {};
 
+// Lowest GPS rescue ground speed in m/s. Firmware from API 1.55.1 limits the setting to 200 cm/s and up.
+TABS.failsafe.rescueGroundSpeedMin = function (apiVersion) {
+    return semver.gte(apiVersion, API_VERSION_GPS_PARITY) ? 2.00 : 0.30;
+};
+
 TABS.failsafe.initialize = function (callback, scrollPosition) {
     var self = this;
 
@@ -272,7 +277,9 @@ TABS.failsafe.initialize = function (callback, scrollPosition) {
         $('input[name="gps_rescue_angle"]').val(GPS_RESCUE.angle);
         $('input[name="gps_rescue_initial_altitude"]').val(GPS_RESCUE.initialAltitude);
         $('input[name="gps_rescue_descent_distance"]').val(GPS_RESCUE.descentDistance);
-        $('input[name="gps_rescue_ground_speed"]').val((GPS_RESCUE.rescueGroundspeed / 100).toFixed(2));
+        $('input[name="gps_rescue_ground_speed"]')
+            .attr('min', TABS.failsafe.rescueGroundSpeedMin(CONFIG.apiVersion))
+            .val((GPS_RESCUE.rescueGroundspeed / 100).toFixed(2));
         $('input[name="gps_rescue_throttle_min"]').val(GPS_RESCUE.throttleMin);
         $('input[name="gps_rescue_throttle_max"]').val(GPS_RESCUE.throttleMax);
         $('input[name="gps_rescue_throttle_hover"]').val(GPS_RESCUE.throttleHover);
