@@ -1,7 +1,15 @@
 'use strict';
 
 TABS.configuration = {
-    DSHOT_PROTOCOL_MIN_VALUE: 5
+    DSHOT_PROTOCOL_MIN_VALUE: 5,
+    SPI_RX_EXPRESSLRS: 15,
+    ELRS_UID_MSP_API: '1.55.2'
+};
+
+// The 6-byte UID is the first 6 bytes of the MD5 of the build flag the ExpressLRS tools use.
+TABS.configuration.elrsUidFromPhrase = function (phrase) {
+    var digest = require('crypto').createHash('md5').update('-DMY_BINDING_PHRASE="' + phrase + '"').digest();
+    return Array.from(digest.subarray(0, 6));
 };
 
 // Index in this list is the firmware rx_spi_protocol value.
@@ -491,12 +499,33 @@ TABS.configuration.initialize = function (callback, scrollPosition) {
             spiRx_e.append('<option value="' + i + '">' + spiRxTypes[i] + '</option>');
         }
 
+        var elrsUidSupported = semver.gte(CONFIG.apiVersion, TABS.configuration.ELRS_UID_MSP_API);
+
+        function updateElrsBox() {
+            if (elrsUidSupported && RX_CONFIG.rxSpiProtocol === TABS.configuration.SPI_RX_EXPRESSLRS) {
+                $('div.elrsBindBox').show();
+            } else {
+                $('div.elrsBindBox').hide();
+            }
+        }
+
         spiRx_e.change(function () {
             RX_CONFIG.rxSpiProtocol = parseInt($(this).val());
+            updateElrsBox();
+        });
+
+        $('span.elrsUid').text(RX_CONFIG.elrsUid.join(','));
+        $('input.elrsBindingPhrase').on('input', function () {
+            var phrase = $(this).val();
+            if (phrase !== '') {
+                RX_CONFIG.elrsUid = TABS.configuration.elrsUidFromPhrase(phrase);
+                $('span.elrsUid').text(RX_CONFIG.elrsUid.join(','));
+            }
         });
 
         // select current serial RX type
         spiRx_e.val(RX_CONFIG.rxSpiProtocol);
+        updateElrsBox();
 
         // for some odd reason chrome 38+ changes scroll according to the touched select element
         // i am guessing this is a bug, since this wasn't happening on 37

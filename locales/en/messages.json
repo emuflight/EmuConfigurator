@@ -1217,6 +1217,15 @@
     "configurationSpiRX": {
         "message": "SPI Bus Receiver Provider"
     },
+    "configurationElrsBindingPhrase": {
+        "message": "ExpressLRS binding phrase"
+    },
+    "configurationElrsUid": {
+        "message": "Stored UID:"
+    },
+    "configurationElrsBindingPhraseHelp": {
+        "message": "Enter the phrase used to build the transmitter and set it on Save. A blank field keeps the stored UID. Only the UID is stored."
+    },
     "configurationEepromSaved": {
         "message": "EEPROM <span class=\"message-positive\">saved</span>"
     },
