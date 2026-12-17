@@ -172,3 +172,18 @@ test('a still-present selection is kept when another port is removed', () => {
     const r = JSON.parse(poll(['COM3', 'COM4'], 'COM4', ['COM4'], { COM4: FC }));
     assert.equal(r.first, 'COM4');
 });
+
+test('the first poll replaces the manual-entry placeholder with a single known FC', () => {
+    const r = JSON.parse(poll(false, 'manual', ['COM3'], { COM3: FC }));
+    assert.equal(r.first, 'COM3');
+});
+
+test('the first poll keeps manual entry for an unlisted device and for an ambiguous set', () => {
+    assert.equal(JSON.parse(poll(false, 'manual', ['COM7'], { COM7: UNLISTED })).first, 'manual');
+    assert.equal(JSON.parse(poll(false, 'manual', ['COM3', 'COM4'], { COM3: FC, COM4: FC })).first, 'manual');
+});
+
+test('the first poll prefers the known FC over an unlisted device', () => {
+    const r = JSON.parse(poll(false, 'manual', ['COM7', 'COM3'], { COM3: FC, COM7: UNLISTED }));
+    assert.equal(r.first, 'COM3');
+});

@@ -68,7 +68,9 @@ PortHandler.check = function () {
         // update_port_select() rebuilds the <option> list and drops the selection, and the
         // removal branch below can run it before the new-port branch. Capture the selection
         // here, once per poll, so neither branch restores a browser default.
-        var previously_selected_port = $('div#port-picker #port').val();
+        // The first poll has no user selection: the picker still shows its initial manual-entry
+        // placeholder, which must not count as one.
+        var previously_selected_port = self.initial_ports ? $('div#port-picker #port').val() : undefined;
         // port got removed or initial_ports wasn't initialized yet
         if (self.array_difference(self.initial_ports, current_ports).length > 0 || !self.initial_ports) {
             var removed_ports = self.array_difference(self.initial_ports, current_ports);
