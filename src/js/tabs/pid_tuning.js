@@ -827,7 +827,12 @@ TABS.pid_tuning.initialize = function(callback) {
         $('input[id="gyroNotch1Enabled"]').change(function() {
             var checked = $(this).is(':checked');
             var hz = FILTER_CONFIG.gyro_notch_hz > 0 ? FILTER_CONFIG.gyro_notch_hz : FILTER_DEFAULT.gyro_notch_hz;
+            var cutoff = FILTER_CONFIG.gyro_notch_hz > 0 ? FILTER_CONFIG.gyro_notch_cutoff : FILTER_DEFAULT.gyro_notch_cutoff;
 
+            if (checked) {
+                // the firmware keeps a notch off while its cutoff is 0, so enabling restores a cutoff as well
+                $('.pid_filter input[name="gyroNotch1Cutoff"]').val(cutoff);
+            }
             $('.pid_filter input[name="gyroNotch1Frequency"]').val(checked ? hz : 0).attr('disabled', !checked).change();
             $('.pid_filter input[name="gyroNotch1Cutoff"]').attr('disabled', !checked).change();
         });
@@ -835,7 +840,12 @@ TABS.pid_tuning.initialize = function(callback) {
         $('input[id="gyroNotch2Enabled"]').change(function() {
             var checked = $(this).is(':checked');
             var hz = FILTER_CONFIG.gyro_notch2_hz > 0 ? FILTER_CONFIG.gyro_notch2_hz : FILTER_DEFAULT.gyro_notch2_hz;
+            var cutoff = FILTER_CONFIG.gyro_notch2_hz > 0 ? FILTER_CONFIG.gyro_notch2_cutoff : FILTER_DEFAULT.gyro_notch2_cutoff;
 
+            if (checked) {
+                // the firmware keeps a notch off while its cutoff is 0, so enabling restores a cutoff as well
+                $('.pid_filter input[name="gyroNotch2Cutoff"]').val(cutoff);
+            }
             $('.pid_filter input[name="gyroNotch2Frequency"]').val(checked ? hz : 0).attr('disabled', !checked).change();
             $('.pid_filter input[name="gyroNotch2Cutoff"]').attr('disabled', !checked).change();
         });
