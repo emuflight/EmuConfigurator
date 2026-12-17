@@ -4,6 +4,47 @@ TABS.configuration = {
     DSHOT_PROTOCOL_MIN_VALUE: 5
 };
 
+// Index in this list is the firmware rx_spi_protocol value.
+TABS.configuration.spiRxTypes = function (apiVersion) {
+    var spiRxTypes = [
+        'NRF24_V202_250K',
+        'NRF24_V202_1M',
+        'NRF24_SYMA_X',
+        'NRF24_SYMA_X5C',
+        'NRF24_CX10',
+        'CX10A',
+        'NRF24_H8_3D',
+        'NRF24_INAV',
+        'FRSKY_D'
+    ];
+
+    spiRxTypes.push(
+        'FRSKY_X',
+        'A7105_FLYSKY',
+        'A7105_FLYSKY_2A',
+        'NRF24_KN'
+    );
+
+    if (semver.gte(apiVersion, "1.44.0")) {
+        spiRxTypes.push(
+            'SFHSS'
+        );
+    }
+
+    if (semver.gte(apiVersion, "1.51.0")) {
+        spiRxTypes.push(
+            'REDPINE'
+        );
+    }
+
+    if (semver.gte(apiVersion, "1.55.2")) {
+        spiRxTypes.push(
+            'EXPRESSLRS'
+        );
+    }
+    return spiRxTypes;
+};
+
 TABS.configuration.initialize = function (callback, scrollPosition) {
     var self = this;
 
@@ -443,36 +484,7 @@ TABS.configuration.initialize = function (callback, scrollPosition) {
         }
         //end MSP 1.51
 
-        var spiRxTypes = [
-            'NRF24_V202_250K',
-            'NRF24_V202_1M',
-            'NRF24_SYMA_X',
-            'NRF24_SYMA_X5C',
-            'NRF24_CX10',
-            'CX10A',
-            'NRF24_H8_3D',
-            'NRF24_INAV',
-            'FRSKY_D'
-        ];
-
-        spiRxTypes.push(
-            'FRSKY_X',
-            'A7105_FLYSKY',
-            'A7105_FLYSKY_2A',
-            'NRF24_KN'
-        );
-
-        if (semver.gte(CONFIG.apiVersion, "1.44.0")) {
-            spiRxTypes.push(
-                'SFHSS'
-            );
-        }
-
-        if (semver.gte(CONFIG.apiVersion, "1.51.0")) {
-            spiRxTypes.push(
-                'REDPINE'
-            );
-        }
+        var spiRxTypes = TABS.configuration.spiRxTypes(CONFIG.apiVersion);
 
         var spiRx_e = $('select.spiRx');
         for (var i = 0; i < spiRxTypes.length; i++) {
