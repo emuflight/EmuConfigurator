@@ -44,7 +44,7 @@ This section overrides the Karma line in `ELECTRON-FORGE-JS-BEST-PRACTICES.instr
 The MSP API version is `major.minor.patch`.
 
 - **major.minor**: protocol generation. A new minor can change message layouts.
-- **patch**: a new patch adds MSP features. This is an intentional EmuFlight convention. The firmware protocol header (`src/main/interface/msp_protocol.h` in the EmuFlight repository) specifies: increment once per backward-compatible MSP feature, reset to 0 on a minor bump. A patch can still change behavior, so the configurator limits the full version. The configurator reads the patch from the 4th byte of `MSP_API_VERSION` and treats an omitted byte as 0.
+- **patch**: a new patch adds MSP features. This is an intentional EmuFlight convention. The firmware protocol header (`src/main/interface/msp_protocol.h` in the EmuFlight repository) specifies: increment once per MSP feature, reset to 0 on a minor bump. A patch can still change behavior, so the configurator limits the full version. The configurator reads the patch from the 4th byte of `MSP_API_VERSION` and treats an omitted byte as 0.
 
 Limits:
 
