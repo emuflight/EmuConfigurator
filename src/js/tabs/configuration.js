@@ -12,6 +12,11 @@ TABS.configuration.elrsUidFromPhrase = function (phrase) {
     return Array.from(digest.subarray(0, 6));
 };
 
+// A blank phrase keeps the UID loaded from the firmware.
+TABS.configuration.elrsUidForPhrase = function (phrase, loadedUid) {
+    return phrase === '' ? loadedUid.slice() : TABS.configuration.elrsUidFromPhrase(phrase);
+};
+
 // Index in this list is the firmware rx_spi_protocol value.
 TABS.configuration.spiRxTypes = function (apiVersion) {
     var spiRxTypes = [
@@ -514,13 +519,11 @@ TABS.configuration.initialize = function (callback, scrollPosition) {
             updateElrsBox();
         });
 
-        $('span.elrsUid').text(RX_CONFIG.elrsUid.join(','));
+        var loadedElrsUid = RX_CONFIG.elrsUid.slice();
+        $('span.elrsUid').text(loadedElrsUid.join(','));
         $('input.elrsBindingPhrase').on('input', function () {
-            var phrase = $(this).val();
-            if (phrase !== '') {
-                RX_CONFIG.elrsUid = TABS.configuration.elrsUidFromPhrase(phrase);
-                $('span.elrsUid').text(RX_CONFIG.elrsUid.join(','));
-            }
+            RX_CONFIG.elrsUid = TABS.configuration.elrsUidForPhrase($(this).val(), loadedElrsUid);
+            $('span.elrsUid').text(RX_CONFIG.elrsUid.join(','));
         });
 
         // select current serial RX type
