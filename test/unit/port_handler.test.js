@@ -78,9 +78,11 @@ test('the serial vendor list and the DFU filters derive from one table', () => {
     ]);
 });
 
-test('a removal and an unlisted addition in one poll select manual entry, not the rejected port, and keep an option selected', () => {
-    // Fake picker: rebuilding the options resets the value to the first option, as a browser does.
-    const picker = { options: ['/dev/ttyACM0'], value: '/dev/ttyACM0' };
+// Runs PortHandler.check() once against a fake picker. Rebuilding the options resets the value to
+// the first option, as a browser does. The fake visibility update throws on an empty selection,
+// as the real one does.
+function poll(initialPorts, selected, ports, portInfo) {
+    const picker = { options: initialPorts ? initialPorts.slice() : [], value: selected };
     const fake$ = function (sel) {
         if (sel === 'div#port-picker #port') {
             return {
@@ -104,7 +106,6 @@ test('a removal and an unlisted addition in one poll select manual entry, not th
         } });
         return inert;
     };
-    fake$.fn = {};
     const ctx = createContext(['src/js/port_handler.js'], {
         console: { log() {}, warn() {}, error() {}, debug() {} },
         setTimeout() { return 0; }, clearTimeout() {},
@@ -114,20 +115,60 @@ test('a removal and an unlisted addition in one poll select manual entry, not th
         },
     });
     ctx.picker = picker;
-    const sel = run(ctx, `(function () {
+    ctx.initialPorts = initialPorts;
+    ctx.ports = ports;
+    ctx.portInfo = portInfo;
+    return run(ctx, `(function () {
         $ = (function (orig) { return function (a, b) {
-            if (a === '<option/>' || (typeof a === 'string' && a.indexOf('<option') === 0)) { return { opt: b.value }; }
+            if (typeof a === 'string' && a.indexOf('<option') === 0) { return { opt: b.value }; }
             return orig(a, b);
         }; })($);
         GUI = { connected_to: false, connecting_to: false, auto_connect: false, active_tab: 'x',
-                timeout_add() {}, interval_remove() {}, updateManualPortVisibility() { if (picker.value === null) { throw new TypeError('no selected option'); } } };
+                timeout_add() {}, interval_remove() {},
+                updateManualPortVisibility() { if (picker.value === null) { throw new TypeError('no selected option'); } } };
         i18n = { localizePage() {} };
-        PortHandler.initial_ports = ['/dev/ttyACM0'];
+        PortHandler.initial_ports = initialPorts ? initialPorts.slice() : false;
         PortHandler.port_removed_callbacks = [];
         PortHandler.port_detected_callbacks = [];
-        serial = { getDevices(cb) { cb(['/dev/ttyUSB0'], { '/dev/ttyUSB0': { vendorId: '1234', productId: '5678' } }); } };
+        serial = { getDevices(cb) { cb(ports, portInfo); } };
         PortHandler.check();
-        return picker.value;
+        var first = picker.value;
+        PortHandler.check();
+        return JSON.stringify({ first: first, second: picker.value, known: PortHandler.initial_ports.slice() });
     })()`);
-    assert.equal(sel, 'manual');
+}
+
+const UNLISTED = { vendorId: '1234', productId: '5678' };
+const FC = { vendorId: '0483', productId: '5740' };
+
+test('a removal and an unlisted addition in one poll select manual entry, not the rejected port', () => {
+    const r = JSON.parse(poll(['/dev/ttyACM0'], '/dev/ttyACM0', ['/dev/ttyUSB0'], { '/dev/ttyUSB0': UNLISTED }));
+    assert.equal(r.first, 'manual');
+    assert.equal(r.second, 'manual');
+    assert.deepEqual(r.known, ['/dev/ttyUSB0']);
+});
+
+test('the fallback prefers the known FC over an unidentified port, whatever the order', () => {
+    const r = JSON.parse(poll(['COM9', 'COM1', 'COM3'], 'COM9', ['COM1', 'COM3', 'COM7'], { COM3: FC, COM7: UNLISTED }));
+    assert.equal(r.first, 'COM3');
+});
+
+test('the fallback picks manual entry when several known FC ports are ambiguous', () => {
+    const r = JSON.parse(poll(['COM9', 'COM3', 'COM4'], 'COM9', ['COM3', 'COM4', 'COM7'], { COM3: FC, COM4: FC, COM7: UNLISTED }));
+    assert.equal(r.first, 'manual');
+});
+
+test('a removal-only poll does not leave an unlisted port selected', () => {
+    const r = JSON.parse(poll(['COM3', '/dev/ttyUSB0'], 'COM3', ['/dev/ttyUSB0'], { '/dev/ttyUSB0': UNLISTED }));
+    assert.equal(r.first, 'manual');
+});
+
+test('the first poll does not select an unlisted port by browser default', () => {
+    const r = JSON.parse(poll(false, undefined, ['/dev/ttyUSB0'], { '/dev/ttyUSB0': UNLISTED }));
+    assert.equal(r.first, 'manual');
+});
+
+test('a still-present selection is kept when another port is removed', () => {
+    const r = JSON.parse(poll(['COM3', 'COM4'], 'COM4', ['COM4'], { COM4: FC }));
+    assert.equal(r.first, 'COM4');
 });

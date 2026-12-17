@@ -92,6 +92,7 @@ PortHandler.check = function () {
             }
 
             self.update_port_select(current_ports);
+            self.restore_selection(previously_selected_port, current_ports);
 
             // trigger callbacks (only after initialization)
             if (self.initial_ports) {
@@ -286,21 +287,29 @@ PortHandler.is_known_fc_serial = function (port) {
     return FC_SERIAL_VENDORS.indexOf(String(this.port_info[port].vendorId).toLowerCase()) !== -1;
 };
 
-// Restores the picker selection captured before a rebuild. When that port is gone, the
-// picker would be left with no selected option, which breaks the port visibility update
-// that reads it; select a known FC port, else a port with no USB identity, else manual entry.
+// Restores the picker selection captured before a rebuild; `previous` is undefined on the
+// first poll. When there is no valid previous selection, the picker would show the browser
+// default (its first option) or no option at all, which breaks the port visibility update.
+// Select the only known FC port; failing that, the only port with no USB identity; failing
+// that, manual entry. Several equal candidates are ambiguous, so they also give manual entry.
 // A rejected port is never the fallback.
 PortHandler.restore_selection = function (previous, ports) {
     var self = this;
     var picker = $('div#port-picker #port');
-    picker.val(previous);
-    if (picker.val()) {
-        return;
+    if (previous !== undefined && previous !== null) {
+        picker.val(previous);
+        if (picker.val()) {
+            return;
+        }
     }
-    var fallback = ports.filter(function (port) {
+    var eligible = ports.filter(function (port) {
         return !NON_FC_PORT_PATTERN.test(port) && (!self.has_usb_identity(port) || self.is_known_fc_serial(port));
-    })[0];
-    picker.val(fallback !== undefined ? fallback : 'manual');
+    });
+    var known = eligible.filter(function (port) {
+        return self.is_known_fc_serial(port);
+    });
+    var pool = known.length > 0 ? known : eligible;
+    picker.val(pool.length === 1 ? pool[0] : 'manual');
 };
 
 // Picks the ports auto-connect and auto-select may use from a newly-appeared port list.
