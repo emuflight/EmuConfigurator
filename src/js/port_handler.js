@@ -12,12 +12,11 @@ var usbDevices = { filters: [
 // USB vendor IDs (lowercase hex, as reported by the serialport package) that an FC
 // enumerates as. This is the allow-list for auto-connect and auto-select: a port that
 // reports USB identity is a candidate only when its vendor is listed. Any other USB serial
-// device is never picked automatically; it stays selectable by hand. Same approach as the
-// Betaflight Configurator, which lists vendor IDs.
+// device is never picked automatically; it stays selectable by hand.
 // EmuFlight's own USB descriptors use 0483 (STM32 F4, F7, H7, G4 and clones that reuse the
 // ST descriptors) and 2e3c (AT32). 28e9 (GigaDevice) and 314b (Geehy) cover GD32 and APM32
 // parts that report their own vendor ID. 10c4 (Silicon Labs CP210x) covers boards with that
-// USB-serial bridge, as in Betaflight.
+// USB-serial bridge.
 var FC_SERIAL_VENDORS = [
     '0483', // STMicroelectronics
     '28e9', // GigaDevice
