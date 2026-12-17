@@ -172,7 +172,7 @@ PortHandler.check = function () {
                 } else {
                     // No FC-shaped candidate, or more than one -- leave the user's
                     // prior selection alone instead of guessing which device is the FC.
-                    $('div#port-picker #port').val(previously_selected_port);
+                    self.restore_selection(previously_selected_port, current_ports);
                 }
             } else {
                 $('div#port-picker #port').val(GUI.connected_to);
@@ -284,6 +284,23 @@ PortHandler.is_known_fc_serial = function (port) {
         return false;
     }
     return FC_SERIAL_VENDORS.indexOf(String(this.port_info[port].vendorId).toLowerCase()) !== -1;
+};
+
+// Restores the picker selection captured before a rebuild. When that port is gone, the
+// picker would be left with no selected option, which breaks the port visibility update
+// that reads it; select a known FC port, else a port with no USB identity, else manual entry.
+// A rejected port is never the fallback.
+PortHandler.restore_selection = function (previous, ports) {
+    var self = this;
+    var picker = $('div#port-picker #port');
+    picker.val(previous);
+    if (picker.val()) {
+        return;
+    }
+    var fallback = ports.filter(function (port) {
+        return !NON_FC_PORT_PATTERN.test(port) && (!self.has_usb_identity(port) || self.is_known_fc_serial(port));
+    })[0];
+    picker.val(fallback !== undefined ? fallback : 'manual');
 };
 
 // Picks the ports auto-connect and auto-select may use from a newly-appeared port list.

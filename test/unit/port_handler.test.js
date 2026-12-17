@@ -78,7 +78,7 @@ test('the serial vendor list and the DFU filters derive from one table', () => {
     ]);
 });
 
-test('a removal and an unlisted addition in one poll keep the earlier selection out of the browser default', () => {
+test('a removal and an unlisted addition in one poll select manual entry, not the rejected port, and keep an option selected', () => {
     // Fake picker: rebuilding the options resets the value to the first option, as a browser does.
     const picker = { options: ['/dev/ttyACM0'], value: '/dev/ttyACM0' };
     const fake$ = function (sel) {
@@ -120,7 +120,7 @@ test('a removal and an unlisted addition in one poll keep the earlier selection 
             return orig(a, b);
         }; })($);
         GUI = { connected_to: false, connecting_to: false, auto_connect: false, active_tab: 'x',
-                timeout_add() {}, interval_remove() {}, updateManualPortVisibility() {} };
+                timeout_add() {}, interval_remove() {}, updateManualPortVisibility() { if (picker.value === null) { throw new TypeError('no selected option'); } } };
         i18n = { localizePage() {} };
         PortHandler.initial_ports = ['/dev/ttyACM0'];
         PortHandler.port_removed_callbacks = [];
@@ -129,5 +129,5 @@ test('a removal and an unlisted addition in one poll keep the earlier selection 
         PortHandler.check();
         return picker.value;
     })()`);
-    assert.notEqual(sel, '/dev/ttyUSB0');
+    assert.equal(sel, 'manual');
 });
