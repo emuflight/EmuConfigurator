@@ -148,7 +148,7 @@ test('a removal and an unlisted addition in one poll select manual entry, not th
     assert.deepEqual(r.known, ['/dev/ttyUSB0']);
 });
 
-test('the fallback prefers the known FC over an unidentified port, whatever the order', () => {
+test('the fallback prefers the known FC over an unidentified port', () => {
     const r = JSON.parse(poll(['COM9', 'COM1', 'COM3'], 'COM9', ['COM1', 'COM3', 'COM7'], { COM3: FC, COM7: UNLISTED }));
     assert.equal(r.first, 'COM3');
 });
