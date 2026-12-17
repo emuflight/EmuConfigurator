@@ -61,3 +61,73 @@ test('Bluetooth RFCOMM stays excluded even with an FC vendor', () => {
     const out = candidates(['/dev/rfcomm0'], { '/dev/rfcomm0': STM });
     assert.deepEqual(out, []);
 });
+
+test('the serial vendor list and the DFU filters derive from one table', () => {
+    const ctx = createContext(['src/js/port_handler.js'], {
+        console: { log() {}, warn() {}, error() {}, debug() {} },
+        $: function () { return { length: 0 }; },
+    });
+    const out = run(ctx, `JSON.stringify({ v: FC_SERIAL_VENDORS, d: usbDevices.filters })`);
+    const parsed = JSON.parse(out);
+    assert.deepEqual(parsed.v, ['0483', '28e9', '314b', '2e3c', '10c4']);
+    assert.deepEqual(parsed.d, [
+        { vendorId: 1155, productId: 57105 },
+        { vendorId: 10473, productId: 393 },
+        { vendorId: 12619, productId: 262 },
+        { vendorId: 11836, productId: 57105 },
+    ]);
+});
+
+test('a removal and an unlisted addition in one poll keep the earlier selection out of the browser default', () => {
+    // Fake picker: rebuilding the options resets the value to the first option, as a browser does.
+    const picker = { options: ['/dev/ttyACM0'], value: '/dev/ttyACM0' };
+    const fake$ = function (sel) {
+        if (sel === 'div#port-picker #port') {
+            return {
+                val(v) {
+                    if (v === undefined) { return picker.value; }
+                    picker.value = picker.options.indexOf(v) === -1 ? null : v;
+                    return this;
+                },
+                html() { picker.options = []; picker.value = null; return this; },
+                append(o) {
+                    if (o && o.opt !== undefined) { picker.options.push(o.opt); }
+                    if (picker.value === null && picker.options.length === 1) { picker.value = picker.options[0]; }
+                    return this;
+                },
+                length: 1,
+            };
+        }
+        const inert = new Proxy({ length: 0 }, { get(target, key) {
+            if (key in target) { return target[key]; }
+            return function () { return key === 'val' ? '' : inert; };
+        } });
+        return inert;
+    };
+    fake$.fn = {};
+    const ctx = createContext(['src/js/port_handler.js'], {
+        console: { log() {}, warn() {}, error() {}, debug() {} },
+        setTimeout() { return 0; }, clearTimeout() {},
+        $: function (a, b) {
+            if (typeof a === 'string') { return fake$(a); }
+            return { opt: b && b.value };
+        },
+    });
+    ctx.picker = picker;
+    const sel = run(ctx, `(function () {
+        $ = (function (orig) { return function (a, b) {
+            if (a === '<option/>' || (typeof a === 'string' && a.indexOf('<option') === 0)) { return { opt: b.value }; }
+            return orig(a, b);
+        }; })($);
+        GUI = { connected_to: false, connecting_to: false, auto_connect: false, active_tab: 'x',
+                timeout_add() {}, interval_remove() {}, updateManualPortVisibility() {} };
+        i18n = { localizePage() {} };
+        PortHandler.initial_ports = ['/dev/ttyACM0'];
+        PortHandler.port_removed_callbacks = [];
+        PortHandler.port_detected_callbacks = [];
+        serial = { getDevices(cb) { cb(['/dev/ttyUSB0'], { '/dev/ttyUSB0': { vendorId: '1234', productId: '5678' } }); } };
+        PortHandler.check();
+        return picker.value;
+    })()`);
+    assert.notEqual(sel, '/dev/ttyUSB0');
+});

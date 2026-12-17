@@ -2,28 +2,38 @@
 
 const TIMEOUT_CHECK = 500; // With 250 it seems that it produces a memory leak and slowdown in some versions, reason unknown
 
-var usbDevices = { filters: [
-    {'vendorId': 1155, 'productId': 57105},
-    {'vendorId': 10473, 'productId': 393},
-    { 'vendorId': 12619, 'productId': 262 }, // APM32 DFU Bootloader
-    { 'vendorId': 11836, 'productId': 57105 } // AT32 DFU Bootloader
-] };
-
-// USB vendor IDs (lowercase hex, as reported by the serialport package) that an FC
-// enumerates as. This is the allow-list for auto-connect and auto-select: a port that
-// reports USB identity is a candidate only when its vendor is listed. Any other USB serial
-// device is never picked automatically; it stays selectable by hand.
+// One table of the USB IDs an FC enumerates with. `serial` marks a vendor whose VCP ports
+// auto-connect and auto-select may use (matched by vendor, whatever the product ID).
+// `dfu` is the exact product ID of that vendor's DFU bootloader, when it has one.
 // EmuFlight's own USB descriptors use 0483 (STM32 F4, F7, H7, G4 and clones that reuse the
 // ST descriptors) and 2e3c (AT32). 28e9 (GigaDevice) and 314b (Geehy) cover GD32 and APM32
 // parts that report their own vendor ID. 10c4 (Silicon Labs CP210x) covers boards with that
-// USB-serial bridge.
-var FC_SERIAL_VENDORS = [
-    '0483', // STMicroelectronics
-    '28e9', // GigaDevice
-    '2e3c', // Artery
-    '314b', // Geehy
-    '10c4'  // Silicon Labs CP210x bridge
+// USB-serial bridge. Generic adapters (FTDI, CH340, PL2303) are left out on purpose: they
+// are as often a GPS, a receiver or a programmer as an FC, so such a port is never picked
+// automatically; it stays selectable by hand.
+var FC_USB_IDS = [
+    { vendorId: 0x0483, name: 'STMicroelectronics', serial: true, dfu: 57105 },
+    { vendorId: 0x28e9, name: 'GigaDevice', serial: true, dfu: 393 },
+    { vendorId: 0x314b, name: 'Geehy APM32', serial: true, dfu: 262 },
+    { vendorId: 0x2e3c, name: 'Artery AT32', serial: true, dfu: 57105 },
+    { vendorId: 0x10c4, name: 'Silicon Labs CP210x bridge', serial: true }
 ];
+
+// DFU bootloader filters, as exact vendor and product pairs for the USB API.
+var usbDevices = { filters: FC_USB_IDS.filter(function (entry) {
+    return entry.dfu !== undefined;
+}).map(function (entry) {
+    return { vendorId: entry.vendorId, productId: entry.dfu };
+}) };
+
+// Lowercase hex vendor IDs, as reported by the serialport package. This is the allow-list
+// for auto-connect and auto-select: a port that reports USB identity is a candidate only
+// when its vendor is listed.
+var FC_SERIAL_VENDORS = FC_USB_IDS.filter(function (entry) {
+    return entry.serial;
+}).map(function (entry) {
+    return ('0000' + entry.vendorId.toString(16)).slice(-4);
+});
 
 // Linux Bluetooth RFCOMM device paths -- excluded from auto-connect/auto-select
 // candidates so a Bluetooth service registering mid-reboot (the confirmed repro
@@ -55,6 +65,10 @@ PortHandler.check = function () {
 
     serial.getDevices(function(current_ports, port_info) {
         self.port_info = port_info || {};
+        // update_port_select() rebuilds the <option> list and drops the selection, and the
+        // removal branch below can run it before the new-port branch. Capture the selection
+        // here, once per poll, so neither branch restores a browser default.
+        var previously_selected_port = $('div#port-picker #port').val();
         // port got removed or initial_ports wasn't initialized yet
         if (self.array_difference(self.initial_ports, current_ports).length > 0 || !self.initial_ports) {
             var removed_ports = self.array_difference(self.initial_ports, current_ports);
@@ -145,12 +159,6 @@ PortHandler.check = function () {
             } else {
                 console.log('PortHandler - Found: ' + new_ports[0]);
             }
-
-            // update_port_select() rebuilds the <option> list from scratch, which
-            // drops the current selection unless something re-sets it below --
-            // capture it first so a non-candidate/ambiguous poll can restore it
-            // instead of silently falling back to the browser's first-option default.
-            var previously_selected_port = $('div#port-picker #port').val();
 
             self.update_port_select(current_ports);
 
