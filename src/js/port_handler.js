@@ -2,25 +2,38 @@
 
 const TIMEOUT_CHECK = 500; // With 250 it seems that it produces a memory leak and slowdown in some versions, reason unknown
 
-var usbDevices = { filters: [
-    {'vendorId': 1155, 'productId': 57105},
-    {'vendorId': 10473, 'productId': 393},
-    { 'vendorId': 12619, 'productId': 262 }, // APM32 DFU Bootloader
-    { 'vendorId': 11836, 'productId': 57105 } // AT32 DFU Bootloader
-] };
-
-// USB VID:PID pairs (lowercase hex, as reported by the serialport package) of
-// the native USB VCP of the MCUs EmuFlight runs on: ST, GD32, AT32 and APM32.
-// Generic USB-serial adapters (FTDI, CP210x, CH340) are left out on purpose: the
-// same chips sit on GPS modules, radios and other non-FC devices, so a match
-// would not identify an FC. Used to rank candidates, never to exclude: an FC
-// with another VID:PID stays selectable.
-var FC_SERIAL_DEVICES = [
-    ['0483', '5740'], // STM32 VCP
-    ['28e9', '0189'], // GD32 VCP
-    ['2e3c', '5740'], // AT32 VCP
-    ['314b', '0106'] // APM32 VCP
+// One table of the USB IDs an FC enumerates with. `serial` marks a vendor whose VCP ports
+// auto-connect and auto-select may use (matched by vendor, whatever the product ID).
+// `dfu` is the exact product ID of that vendor's DFU bootloader, when it has one.
+// EmuFlight's own USB descriptors use 0483 (STM32 F4, F7, H7, G4 and clones that reuse the
+// ST descriptors) and 2e3c (AT32). 28e9 (GigaDevice) and 314b (Geehy) cover GD32 and APM32
+// parts that report their own vendor ID. 10c4 (Silicon Labs CP210x) covers boards with that
+// USB-serial bridge. Generic adapters (FTDI, CH340, PL2303) are left out on purpose: they
+// are as often a GPS, a receiver or a programmer as an FC, so such a port is never picked
+// automatically; it stays selectable by hand.
+var FC_USB_IDS = [
+    { vendorId: 0x0483, name: 'STMicroelectronics', serial: true, dfu: 57105 },
+    { vendorId: 0x28e9, name: 'GigaDevice', serial: true, dfu: 393 },
+    { vendorId: 0x314b, name: 'Geehy APM32', serial: true, dfu: 262 },
+    { vendorId: 0x2e3c, name: 'Artery AT32', serial: true, dfu: 57105 },
+    { vendorId: 0x10c4, name: 'Silicon Labs CP210x bridge', serial: true }
 ];
+
+// DFU bootloader filters, as exact vendor and product pairs for the USB API.
+var usbDevices = { filters: FC_USB_IDS.filter(function (entry) {
+    return entry.dfu !== undefined;
+}).map(function (entry) {
+    return { vendorId: entry.vendorId, productId: entry.dfu };
+}) };
+
+// Lowercase hex vendor IDs, as reported by the serialport package. This is the allow-list
+// for auto-connect and auto-select: a port that reports USB identity is a candidate only
+// when its vendor is listed.
+var FC_SERIAL_VENDORS = FC_USB_IDS.filter(function (entry) {
+    return entry.serial;
+}).map(function (entry) {
+    return ('0000' + entry.vendorId.toString(16)).slice(-4);
+});
 
 // Linux Bluetooth RFCOMM device paths -- excluded from auto-connect/auto-select
 // candidates so a Bluetooth service registering mid-reboot (the confirmed repro
@@ -52,6 +65,12 @@ PortHandler.check = function () {
 
     serial.getDevices(function(current_ports, port_info) {
         self.port_info = port_info || {};
+        // update_port_select() rebuilds the <option> list and drops the selection, and the
+        // removal branch below can run it before the new-port branch. Capture the selection
+        // here, once per poll, so neither branch restores a browser default.
+        // The first poll has no user selection: the picker still shows its initial manual-entry
+        // placeholder, which must not count as one.
+        var previously_selected_port = self.initial_ports ? $('div#port-picker #port').val() : undefined;
         // port got removed or initial_ports wasn't initialized yet
         if (self.array_difference(self.initial_ports, current_ports).length > 0 || !self.initial_ports) {
             var removed_ports = self.array_difference(self.initial_ports, current_ports);
@@ -75,6 +94,7 @@ PortHandler.check = function () {
             }
 
             self.update_port_select(current_ports);
+            self.restore_selection(previously_selected_port, current_ports);
 
             // trigger callbacks (only after initialization)
             if (self.initial_ports) {
@@ -143,12 +163,6 @@ PortHandler.check = function () {
                 console.log('PortHandler - Found: ' + new_ports[0]);
             }
 
-            // update_port_select() rebuilds the <option> list from scratch, which
-            // drops the current selection unless something re-sets it below --
-            // capture it first so a non-candidate/ambiguous poll can restore it
-            // instead of silently falling back to the browser's first-option default.
-            var previously_selected_port = $('div#port-picker #port').val();
-
             self.update_port_select(current_ports);
 
             var fc_candidates = self.resolve_fc_candidates(new_ports);
@@ -161,7 +175,7 @@ PortHandler.check = function () {
                 } else {
                     // No FC-shaped candidate, or more than one -- leave the user's
                     // prior selection alone instead of guessing which device is the FC.
-                    $('div#port-picker #port').val(previously_selected_port);
+                    self.restore_selection(previously_selected_port, current_ports);
                 }
             } else {
                 $('div#port-picker #port').val(GUI.connected_to);
@@ -262,29 +276,58 @@ PortHandler.absorb_resolved_ports = function (new_ports, fc_candidates, unambigu
     }
 };
 
-PortHandler.is_known_fc_serial = function (port) {
+// True when the port reports a USB vendor ID (the serialport list did not drop it).
+PortHandler.has_usb_identity = function (port) {
     var info = this.port_info[port];
-    if (!info || !info.vendorId || !info.productId) {
-        return false;
-    }
-    var vid = String(info.vendorId).toLowerCase();
-    var pid = String(info.productId).toLowerCase();
-    return FC_SERIAL_DEVICES.some(function (id) {
-        return id[0] === vid && id[1] === pid;
-    });
+    return !!(info && info.vendorId);
 };
 
-// Excludes known non-FC device paths (see NON_FC_PORT_PATTERN) from a
-// newly-appeared port list, so a Bluetooth RFCOMM device never gets
-// auto-selected in place of the FC re-enumerating after a reboot. When at
-// least one remaining port has a known FC VID:PID, only those are candidates,
-// so another serial device that appears at the same time no longer makes the
-// set ambiguous. Ports with other or unknown IDs are kept when no known FC
-// port is present, so an FC with an unlisted VID:PID still auto-selects.
+PortHandler.is_known_fc_serial = function (port) {
+    if (!this.has_usb_identity(port)) {
+        return false;
+    }
+    return FC_SERIAL_VENDORS.indexOf(String(this.port_info[port].vendorId).toLowerCase()) !== -1;
+};
+
+// Restores the picker selection captured before a rebuild; `previous` is undefined on the
+// first poll. When there is no valid previous selection, the picker would show the browser
+// default (its first option) or no option at all, which breaks the port visibility update.
+// Select the only known FC port; failing that, the only port with no USB identity; failing
+// that, manual entry. Several equal candidates are ambiguous, so they also give manual entry.
+// A rejected port is never the fallback.
+PortHandler.restore_selection = function (previous, ports) {
+    var self = this;
+    var picker = $('div#port-picker #port');
+    if (previous !== undefined && previous !== null) {
+        picker.val(previous);
+        if (picker.val()) {
+            return;
+        }
+    }
+    var eligible = ports.filter(function (port) {
+        return !NON_FC_PORT_PATTERN.test(port) && (!self.has_usb_identity(port) || self.is_known_fc_serial(port));
+    });
+    var known = eligible.filter(function (port) {
+        return self.is_known_fc_serial(port);
+    });
+    var pool = known.length > 0 ? known : eligible;
+    picker.val(pool.length === 1 ? pool[0] : 'manual');
+};
+
+// Picks the ports auto-connect and auto-select may use from a newly-appeared port list.
+// Linux Bluetooth RFCOMM paths (see NON_FC_PORT_PATTERN) never qualify, so a Bluetooth
+// service registering mid-reboot is not picked in place of the FC. A port that reports a
+// USB vendor ID qualifies only when the vendor is in FC_SERIAL_VENDORS. A port with no
+// USB identity data (a failed port list, the filesystem fallback) cannot be judged and
+// stays a candidate, unless a known FC port is present: then only the known ports remain,
+// so another serial device that appears at the same time no longer makes the set ambiguous.
 PortHandler.resolve_fc_candidates = function (new_ports) {
     var self = this;
     var fc_candidates = new_ports.filter(function (port) {
-        return !NON_FC_PORT_PATTERN.test(port);
+        if (NON_FC_PORT_PATTERN.test(port)) {
+            return false;
+        }
+        return !self.has_usb_identity(port) || self.is_known_fc_serial(port);
     });
 
     var known = fc_candidates.filter(function (port) {
