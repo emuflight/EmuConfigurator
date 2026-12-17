@@ -55,16 +55,17 @@ test('max_msp is at least every MSP API version the source gates on', () => {
     }
 });
 
-test('apiVersionWithinMaxMsp compares major.minor and ignores the patch', () => {
+test('apiVersionWithinMaxMsp compares major.minor.patch', () => {
     const ctx = createContext(['libraries/semver.js', 'src/js/serial_backend.js'], {});
     run(ctx, `
         var CONFIGURATOR = { max_msp: ${JSON.stringify(pkg.max_msp)} };
         var CONFIG = {};
         function within(v) { CONFIG.apiVersion = v; return apiVersionWithinMaxMsp(); }
     `);
-    const [major, minor] = pkg.max_msp.split('.').map(Number);
-    assert.equal(run(ctx, `within('${major}.${minor}.0')`), true);
-    assert.equal(run(ctx, `within('${major}.${minor}.99')`), true, 'patch bumps must be tolerated');
+    const [major, minor, patch] = pkg.max_msp.split('.').map(Number);
+    assert.equal(run(ctx, `within('${major}.${minor}.${patch}')`), true, 'max_msp itself is accepted');
+    assert.equal(run(ctx, `within('${major}.${minor}.${patch + 1}')`), false, 'a patch above max_msp must be refused');
+    assert.equal(run(ctx, `within('${major}.${minor}.0')`), true, 'a lower patch is accepted');
     assert.equal(run(ctx, `within('${major}.${minor + 1}.0')`), false, 'next minor must be refused');
     assert.equal(run(ctx, `within('${major + 1}.0.0')`), false);
     assert.equal(run(ctx, `within('garbage')`), false);

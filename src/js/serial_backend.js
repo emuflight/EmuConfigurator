@@ -3,13 +3,13 @@ var mspHelper;
 
 var connectionTimestamp;
 
-// max_msp limits major.minor only; patch bumps are additive and always tolerated
+// max_msp limits the full major.minor.patch: a patch bump adds features this build does not know
+// and can change behavior, so firmware above max_msp is refused like a newer minor.
 function apiVersionWithinMaxMsp() {
-    var v = semver.parse(CONFIG.apiVersion);
-    if (!v) {
+    if (!semver.parse(CONFIG.apiVersion)) {
         return false;
     }
-    return semver.lte(v.major + '.' + v.minor + '.0', CONFIGURATOR.max_msp);
+    return semver.lte(CONFIG.apiVersion, CONFIGURATOR.max_msp);
 }
 
 function initializeSerialBackend() {
