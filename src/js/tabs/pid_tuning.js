@@ -827,18 +827,26 @@ TABS.pid_tuning.initialize = function(callback) {
         $('input[id="gyroNotch1Enabled"]').change(function() {
             var checked = $(this).is(':checked');
             var hz = FILTER_CONFIG.gyro_notch_hz > 0 ? FILTER_CONFIG.gyro_notch_hz : FILTER_DEFAULT.gyro_notch_hz;
+            var cutoff = FILTER_CONFIG.gyro_notch_hz > 0 ? FILTER_CONFIG.gyro_notch_cutoff : FILTER_DEFAULT.gyro_notch_cutoff;
 
-            $('.pid_filter input[name="gyroNotch1Frequency"]').val(checked ? hz : 0).attr('disabled', !checked)
-                .attr("min", checked ? 1 : 0).change();
+            if (checked) {
+                // the firmware keeps a notch off while its cutoff is 0, so enabling restores a cutoff as well
+                $('.pid_filter input[name="gyroNotch1Cutoff"]').val(cutoff);
+            }
+            $('.pid_filter input[name="gyroNotch1Frequency"]').val(checked ? hz : 0).attr('disabled', !checked).change();
             $('.pid_filter input[name="gyroNotch1Cutoff"]').attr('disabled', !checked).change();
         });
 
         $('input[id="gyroNotch2Enabled"]').change(function() {
             var checked = $(this).is(':checked');
             var hz = FILTER_CONFIG.gyro_notch2_hz > 0 ? FILTER_CONFIG.gyro_notch2_hz : FILTER_DEFAULT.gyro_notch2_hz;
+            var cutoff = FILTER_CONFIG.gyro_notch2_hz > 0 ? FILTER_CONFIG.gyro_notch2_cutoff : FILTER_DEFAULT.gyro_notch2_cutoff;
 
-            $('.pid_filter input[name="gyroNotch2Frequency"]').val(checked ? hz : 0).attr('disabled', !checked)
-                .attr("min", checked ? 1 : 0).change();
+            if (checked) {
+                // the firmware keeps a notch off while its cutoff is 0, so enabling restores a cutoff as well
+                $('.pid_filter input[name="gyroNotch2Cutoff"]').val(cutoff);
+            }
+            $('.pid_filter input[name="gyroNotch2Frequency"]').val(checked ? hz : 0).attr('disabled', !checked).change();
             $('.pid_filter input[name="gyroNotch2Cutoff"]').attr('disabled', !checked).change();
         });
 
@@ -953,7 +961,17 @@ TABS.pid_tuning.initialize = function(callback) {
 
         // The notch cutoff must be smaller than the notch frecuency
         function adjustNotchCutoff(frequencyName, cutoffName) {
-            var frecuency = parseInt($(".pid_filter input[name='" + frequencyName + "']").val());
+            var frequencyInput = $(".pid_filter input[name='" + frequencyName + "']");
+            var frecuency = parseInt(frequencyInput.val());
+            // this handler runs before the generic number clamp in main.js, so bound the typed value by the field's own min and max here
+            var frequencyMax = parseFloat(frequencyInput.attr("max"));
+            var frequencyMin = parseFloat(frequencyInput.attr("min"));
+            if (frecuency > frequencyMax) {
+                frecuency = frequencyMax;
+            }
+            if (frecuency < frequencyMin) {
+                frecuency = frequencyMin;
+            }
             var cutoff = parseInt($(".pid_filter input[name='" + cutoffName + "']").val());
 
             // Change the max and refresh the value if needed
@@ -2608,13 +2626,20 @@ TABS.pid_tuning.initialize = function(callback) {
                     self.setDirty(false);
 
                     GUI.log(i18n.getMessage('pidTuningEepromSaved'));
+                    // Re-read the board so the toggles and fields show what was stored (a typed 0 in a
+                    // notch frequency turns its toggle off). Not after a reboot save: the tab reloads then.
                     //MSP 1.51 Experimental - Preset Dynamic_Filter toggle
-                    if (dynamicFilterWasModded) {
+                    if (dynamicFilterWasModded || save_and_reboot !== true) {
                         // Defer outside the Bluebird promise handler to avoid
                         // "promise created in handler but not returned" warning.
                         // Call refresh() directly instead of triggering DOM click
                         // to avoid tight coupling with UI elements.
-                        setTimeout(function() { 
+                        setTimeout(function() {
+                            // The plain-save refresh skips when the user switched tabs: refresh() would run the
+                            // other tab's cleanup. The preset (dynamic filter) refresh is unchanged.
+                            if (!dynamicFilterWasModded && GUI.active_tab !== 'pid_tuning') {
+                                return;
+                            }
                             self.refresh(function() {
                                 GUI.log(i18n.getMessage('pidTuningDataRefreshed'));
                             });
