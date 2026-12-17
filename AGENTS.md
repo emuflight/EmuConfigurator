@@ -44,20 +44,20 @@ This section overrides the Karma line in `ELECTRON-FORGE-JS-BEST-PRACTICES.instr
 The MSP API version is `major.minor.patch`.
 
 - **major.minor**: protocol generation. A new minor can change message layouts.
-- **patch**: additive, backward-compatible MSP features. This is an intentional EmuFlight convention. The firmware protocol header (`src/main/interface/msp_protocol.h` in the EmuFlight repository) specifies: increment once per backward-compatible MSP feature, reset to 0 on a minor bump. The configurator reads the patch from the 4th byte of `MSP_API_VERSION` and treats an omitted byte as 0.
+- **patch**: a new patch adds MSP features. This is an intentional EmuFlight convention. The firmware protocol header (`src/main/interface/msp_protocol.h` in the EmuFlight repository) specifies: increment once per backward-compatible MSP feature, reset to 0 on a minor bump. A patch can still change behavior, so the configurator limits the full version. The configurator reads the patch from the 4th byte of `MSP_API_VERSION` and treats an omitted byte as 0.
 
 Limits:
 
-- `max_msp` in `package.json` is the upper `major.minor` limit of firmware the UI supports. Its patch is documentation metadata that records the newest gated patch; the connection check does not enforce it.
+- `max_msp` in `package.json` is the upper `major.minor.patch` limit of firmware the UI supports.
   - `scripts/build.js` writes it to `version.json`. `src/js/main.js` loads it into `CONFIGURATOR.max_msp`.
-  - `apiVersionWithinMaxMsp()` in `src/js/serial_backend.js` compares only `major.minor`. A patch above `max_msp` does not trigger the CLI-only fallback. Full UI access still needs the minimum API check, the `EMUF` identifier and a successful handshake.
-  - Firmware whose `major.minor` is above `max_msp` shows a warning and opens only the CLI tab.
-- Raise `max_msp` when the configurator implements and verifies support for a new `major.minor`, not merely because firmware bumped it. Set its patch to the highest gated patch.
+  - `apiVersionWithinMaxMsp()` in `src/js/serial_backend.js` compares the full `major.minor.patch`. Firmware above `max_msp`, a patch included, triggers the CLI-only fallback. Full UI access still needs the minimum API check, the `EMUF` identifier and a successful handshake.
+  - Firmware whose `major.minor.patch` is above `max_msp` shows a warning and opens only the CLI tab.
+- Raise `max_msp` when the configurator implements and verifies support for a new `major.minor.patch`, not merely because firmware bumped it. Set it to the highest gated version.
 - `CONFIGURATOR.apiVersionAccepted` in `src/js/data_storage.js` is the lowest firmware API accepted for full configuration UI access. Firmware below it shows a warning and opens only the CLI tab.
 
 Gating features:
 
-- Gate new MSP messages and fields on the full version: `semver.gte(CONFIG.apiVersion, "<major.minor.patch>")` in `src/js/msp/MSPHelper.js` or the tab file. Use the patch level for additive features.
+- Gate new MSP messages and fields on the full version: `semver.gte(CONFIG.apiVersion, "<major.minor.patch>")` in `src/js/msp/MSPHelper.js` or the tab file. Use the patch level for a feature a patch adds.
 - Prefer the MSP API version (`CONFIG.apiVersion`) over the firmware version (`CONFIG.flightControllerVersion`) for every feature gate. A firmware change that bumps the API patch is gated on that patch. A firmware change that does not bump it (for example CLI-only behavior) is gated on the lowest API version that firmware reports, with a comment that the firmware did not bump it. Use the firmware version only when no API version separates the builds. Leave existing firmware-version gates unchanged unless the change touches them.
 - Do not send a new message to older firmware.
 - Keep a gate version in one named constant when several places use it.
