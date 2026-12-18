@@ -2,8 +2,7 @@
 
 TABS.configuration = {
     DSHOT_PROTOCOL_MIN_VALUE: 5,
-    SPI_RX_EXPRESSLRS: 15,
-    ELRS_UID_MSP_API: '1.55.3'
+    SPI_RX_EXPRESSLRS: 15
 };
 
 // The 6-byte UID is the first 6 bytes of the MD5 of the build flag the ExpressLRS tools use.
@@ -50,7 +49,7 @@ TABS.configuration.spiRxTypes = function (apiVersion) {
         );
     }
 
-    if (semver.gte(apiVersion, TABS.configuration.ELRS_UID_MSP_API)) {
+    if (semver.gte(apiVersion, MspHelper.ELRS_UID_MSP_API)) {
         spiRxTypes.push(
             'EXPRESSLRS'
         );
@@ -504,7 +503,7 @@ TABS.configuration.initialize = function (callback, scrollPosition) {
             spiRx_e.append('<option value="' + i + '">' + spiRxTypes[i] + '</option>');
         }
 
-        var elrsUidSupported = semver.gte(CONFIG.apiVersion, TABS.configuration.ELRS_UID_MSP_API);
+        var elrsUidSupported = semver.gte(CONFIG.apiVersion, MspHelper.ELRS_UID_MSP_API);
 
         function updateElrsBox() {
             if (elrsUidSupported && RX_CONFIG.rxSpiProtocol === TABS.configuration.SPI_RX_EXPRESSLRS) {

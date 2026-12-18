@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const { createContext, run } = require('./harness');
 
 function types(apiVersion) {
-    const ctx = createContext(['libraries/semver.js', 'src/js/tabs/configuration.js'], { TABS: {} });
+    const ctx = createContext(['libraries/semver.js', 'src/js/injected_methods.js', 'src/js/msp/MSPCodes.js', 'src/js/msp/MSPHelper.js', 'src/js/tabs/configuration.js'], { TABS: {}, MSP: {} });
     return run(ctx, `TABS.configuration.spiRxTypes(${JSON.stringify(apiVersion)})`);
 }
 
