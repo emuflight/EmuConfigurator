@@ -398,6 +398,7 @@ TABS.auxiliary.initialize = function (callback) {
             // protect this save chain (through EEPROM_WRITE) from being abandoned if the
             // user switches tabs before the FC responds; cleared once EEPROM_WRITE completes below
             var protectedSaveToken = MSP.beginProtectedSave();
+            TABS.auxiliary.lockTabSwitch();
 
             // update internal data structures based on current UI elements
             
@@ -487,6 +488,7 @@ TABS.auxiliary.initialize = function (callback) {
             mspHelper.sendModeRanges(save_to_eeprom, save_failed);
 
             function save_failed() {
+                TABS.auxiliary.unlockTabSwitch();
                 MSP.endProtectedSave(protectedSaveToken);
                 GUI.log(i18n.getMessage('auxiliarySaveFailed'));
             }
@@ -497,6 +499,7 @@ TABS.auxiliary.initialize = function (callback) {
                         save_failed();
                         return;
                     }
+                    TABS.auxiliary.unlockTabSwitch();
                     MSP.endProtectedSave(protectedSaveToken);
                     GUI.log(i18n.getMessage('auxiliaryEepromSaved'));
                 }, true);
@@ -645,6 +648,23 @@ TABS.auxiliary.initialize = function (callback) {
     }
 };
 
+// Leaving the tab during a save chain would let the next tab read a half-written table.
+// The lock is released when the chain ends, on cleanup (disconnect), or after the save watchdog time.
+TABS.auxiliary.lockTabSwitch = function () {
+    TABS.auxiliary.unlockTabSwitch();
+    GUI.tab_switch_lock = true;
+    TABS.auxiliary.tabLockTimer = setTimeout(TABS.auxiliary.unlockTabSwitch, MSP.saveWatchdogTimeoutMs);
+};
+
+TABS.auxiliary.unlockTabSwitch = function () {
+    if (TABS.auxiliary.tabLockTimer) {
+        clearTimeout(TABS.auxiliary.tabLockTimer);
+        TABS.auxiliary.tabLockTimer = null;
+        GUI.tab_switch_lock = false;
+    }
+};
+
 TABS.auxiliary.cleanup = function (callback) {
+    TABS.auxiliary.unlockTabSwitch();
     if (callback) { callback(); }
 };
