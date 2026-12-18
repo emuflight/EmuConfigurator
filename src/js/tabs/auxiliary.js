@@ -362,6 +362,15 @@ TABS.auxiliary.initialize = function (callback) {
                 GUI.log(i18n.getMessage('auxiliaryLinkedReadFailed'));
                 return;
             }
+            // Without MSP_MODE_RANGES_EXTRA the stored links cannot be read, and the 5-byte write keeps
+            // the stored link fields of each slot. A link entry (non-ARM mode, 900/900 range) is hidden
+            // by the render, so a Save would move its link to another slot's mode.
+            if (!linkedModesSupported && MODE_RANGES.some(function (range) {
+                return range.id !== 0 && range.range.start === 900 && range.range.end === 900;
+            })) {
+                GUI.log(i18n.getMessage('auxiliaryLegacyLinksHidden'));
+                return;
+            }
             // a stored link whose target is not in the mode list has no selection; saving would drop it
             var unlistedTarget = false;
             $('.tab-auxiliary .modes .link .linkedTo').each(function () {
@@ -398,6 +407,7 @@ TABS.auxiliary.initialize = function (callback) {
             // protect this save chain (through EEPROM_WRITE) from being abandoned if the
             // user switches tabs before the FC responds; cleared once EEPROM_WRITE completes below
             var protectedSaveToken = MSP.beginProtectedSave();
+            TABS.auxiliary.lockTabSwitch();
 
             // update internal data structures based on current UI elements
             
@@ -487,6 +497,7 @@ TABS.auxiliary.initialize = function (callback) {
             mspHelper.sendModeRanges(save_to_eeprom, save_failed);
 
             function save_failed() {
+                TABS.auxiliary.unlockTabSwitch();
                 MSP.endProtectedSave(protectedSaveToken);
                 GUI.log(i18n.getMessage('auxiliarySaveFailed'));
             }
@@ -497,6 +508,7 @@ TABS.auxiliary.initialize = function (callback) {
                         save_failed();
                         return;
                     }
+                    TABS.auxiliary.unlockTabSwitch();
                     MSP.endProtectedSave(protectedSaveToken);
                     GUI.log(i18n.getMessage('auxiliaryEepromSaved'));
                 }, true);
@@ -645,6 +657,23 @@ TABS.auxiliary.initialize = function (callback) {
     }
 };
 
+// Leaving the tab during a save chain would let the next tab read a half-written table.
+// The lock is released when the chain ends, on cleanup (disconnect), or after the save watchdog time.
+TABS.auxiliary.lockTabSwitch = function () {
+    TABS.auxiliary.unlockTabSwitch();
+    GUI.tab_switch_lock = true;
+    TABS.auxiliary.tabLockTimer = setTimeout(TABS.auxiliary.unlockTabSwitch, MSP.saveWatchdogTimeoutMs);
+};
+
+TABS.auxiliary.unlockTabSwitch = function () {
+    if (TABS.auxiliary.tabLockTimer) {
+        clearTimeout(TABS.auxiliary.tabLockTimer);
+        TABS.auxiliary.tabLockTimer = null;
+        GUI.tab_switch_lock = false;
+    }
+};
+
 TABS.auxiliary.cleanup = function (callback) {
+    TABS.auxiliary.unlockTabSwitch();
     if (callback) { callback(); }
 };

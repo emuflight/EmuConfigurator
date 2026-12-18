@@ -55,7 +55,7 @@ function openTab({ apiVersion, modeRanges, extra, extraCrcFailures, holdEeprom, 
         var sentMessages = [];
         var i18n = { getMessage: function (k) { return k; }, localizePage: function () {} };
         var logMessages = [];
-        var GUI = { interval_add: function () {}, content_ready: function (cb) { if (cb) { cb(); } }, log: function (m) { logMessages.push(m); } };
+        var GUI = { tab_switch_lock: false, interval_add: function () {}, content_ready: function (cb) { if (cb) { cb(); } }, log: function (m) { logMessages.push(m); } };
         var TABS = {};
         var ConfigStorage = { get: function (key, cb) { cb({}); }, set: function () {} };
         var MSP = {
@@ -79,6 +79,7 @@ function openTab({ apiVersion, modeRanges, extra, extraCrcFailures, holdEeprom, 
                 if (cbMsp) { cbMsp({}); }
             },
             activeSaveCount: 0,
+            saveWatchdogTimeoutMs: 40,
             beginProtectedSave: function () { MSP.activeSaveCount++; return 1; },
             endProtectedSave: function () { MSP.activeSaveCount = Math.max(0, MSP.activeSaveCount - 1); }
         };
@@ -202,14 +203,40 @@ test('save: a link with no target selected is dropped', () => {
     assert.equal(messages.length, RANGES.length, 'slot count is preserved with padding');
 });
 
-test('save: firmware below 1.55.2 receives the legacy 5-byte form', () => {
-    const w = openTab({ apiVersion: '1.55.0', modeRanges: RANGES, extra: [] });
-    ev(w, `$('a.save').click();`);
-    const messages = sent(w, 'MSP_SET_MODE_RANGE');
-    assert.equal(messages.length, RANGES.length);
-    for (const data of messages) {
-        assert.equal(data.length, 5);
+const RANGES_PLAIN = [
+    { id: 0, auxChannelIndex: 0, range: { start: 1700, end: 2100 } },   // ARM on AUX1
+    { id: 1, auxChannelIndex: 1, range: { start: 1300, end: 1700 } },   // ANGLE on AUX2
+    { id: 2, auxChannelIndex: 2, range: { start: 1300, end: 1700 } },   // HORIZON on AUX3
+    { id: 0, auxChannelIndex: 0, range: { start: 900, end: 900 } },     // unused slot
+];
+
+test('save: firmware below 1.55.2 without linked entries receives the legacy 5-byte form', () => {
+    for (const apiVersion of ['1.54.0', '1.55.0', '1.55.1']) {
+        const w = openTab({ apiVersion, modeRanges: RANGES_PLAIN, extra: [] });
+        ev(w, `$('a.save').click();`);
+        const messages = sent(w, 'MSP_SET_MODE_RANGE');
+        assert.equal(messages.length, RANGES_PLAIN.length, apiVersion);
+        for (const data of messages) {
+            assert.equal(data.length, 5, apiVersion);
+        }
+        assert.equal(sent(w, 'MSP_EEPROM_WRITE').length, 1, apiVersion);
     }
+});
+
+test('save: firmware below 1.55.2 refuses when a linked entry is hidden from the tab', () => {
+    for (const apiVersion of ['1.54.0', '1.55.0', '1.55.1']) {
+        const w = openTab({ apiVersion, modeRanges: RANGES, extra: [] });
+        ev(w, `$('a.save').click();`);
+        assert.equal(sent(w, 'MSP_SET_MODE_RANGE').length, 0, `${apiVersion}: nothing is written`);
+        assert.equal(sent(w, 'MSP_EEPROM_WRITE').length, 0, apiVersion);
+        assert.ok(JSON.parse(ev(w, 'JSON.stringify(logMessages)')).includes('auxiliaryLegacyLinksHidden'), apiVersion);
+    }
+});
+
+test('save: a collapsed unused ARM-id slot is not mistaken for a hidden link', () => {
+    const w = openTab({ apiVersion: '1.54.0', modeRanges: RANGES_PLAIN, extra: [] });
+    ev(w, `$('a.save').click();`);
+    assert.equal(sent(w, 'MSP_SET_MODE_RANGE').length, RANGES_PLAIN.length);
 });
 
 test('render: firmware 1.55.1 lacks MSP_MODE_RANGES_EXTRA, so Add Link is hidden and logic is OR only', () => {
@@ -321,4 +348,42 @@ test('save: refused when a stored link targets a mode missing from the mode list
     ev(w, `$('a.save').click();`);
     assert.equal(sent(w, 'MSP_SET_MODE_RANGE').length, 0, 'nothing is written');
     assert.ok(JSON.parse(ev(w, 'JSON.stringify(logMessages)')).includes('auxiliaryLinkTargetMissing'));
+});
+
+const lock = (w) => ev(w, 'GUI.tab_switch_lock');
+
+test('save: tab switching is locked while the chain runs and freed when EEPROM_WRITE completes', () => {
+    const w = openTab({ apiVersion: '1.55.2', modeRanges: RANGES, extra: EXTRA_LINKED, holdEeprom: true });
+    assert.equal(lock(w), false);
+    ev(w, `$('a.save').click();`);
+    assert.equal(lock(w), true);
+    ev(w, 'heldEeprom({});');
+    assert.equal(lock(w), false);
+});
+
+test('save: tab switching is freed when a write reply fails the CRC check', () => {
+    const w = openTab({ apiVersion: '1.55.2', modeRanges: RANGES, extra: EXTRA_LINKED, failName: 'MSP_SET_MODE_RANGE' });
+    ev(w, `$('a.save').click();`);
+    assert.equal(lock(w), false);
+});
+
+test('save: a stalled chain frees tab switching after the save watchdog time', async () => {
+    const w = openTab({ apiVersion: '1.55.2', modeRanges: RANGES, extra: EXTRA_LINKED, holdEeprom: true });
+    ev(w, `$('a.save').click();`);
+    assert.equal(lock(w), true);
+    await new Promise((resolve) => setTimeout(resolve, 120));
+    assert.equal(lock(w), false);
+});
+
+test('cleanup (tab exit or disconnect) frees tab switching', () => {
+    const w = openTab({ apiVersion: '1.55.2', modeRanges: RANGES, extra: EXTRA_LINKED, holdEeprom: true });
+    ev(w, `$('a.save').click();`);
+    ev(w, 'TABS.auxiliary.cleanup();');
+    assert.equal(lock(w), false);
+});
+
+test('cleanup does not touch a tab switch lock this tab never set', () => {
+    const w = openTab({ apiVersion: '1.55.2', modeRanges: RANGES, extra: EXTRA_LINKED });
+    ev(w, 'GUI.tab_switch_lock = true; TABS.auxiliary.cleanup();');
+    assert.equal(lock(w), true);
 });
