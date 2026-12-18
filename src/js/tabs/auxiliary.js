@@ -24,6 +24,7 @@ TABS.auxiliary.initialize = function (callback) {
             get_box_ids();
             return;
         }
+        // callbackOnError: a reply that fails the CRC check must not strand the tab load
         MSP.send_message(MSPCodes.MSP_MODE_RANGES_EXTRA, false, false, function () {
             // a build that reports the version without the message leaves the array empty
             linkedModesSupported = MODE_RANGES_EXTRA.length > 0 &&
@@ -32,7 +33,7 @@ TABS.auxiliary.initialize = function (callback) {
                 MODE_RANGES_EXTRA = [];
             }
             get_box_ids();
-        });
+        }, true);
     }
 
     function get_box_ids() {

@@ -95,7 +95,7 @@ test('sendModeRanges with no ranges completes without sending', () => {
 });
 
 // Walk the tab init chain with stubs and report which messages were requested.
-function walkAuxiliaryInit(apiVersion, extraReply) {
+function walkAuxiliaryInit(apiVersion, extraReply, crcFailOnExtra) {
     const ctx = createContext(FILES.concat(['src/js/tabs/auxiliary.js']), {
         TABS: {},
         GUI: {},
@@ -112,10 +112,15 @@ function walkAuxiliaryInit(apiVersion, extraReply) {
         var loaded = false;
         var $ = function () { return { load: function () { loaded = true; } }; };
         var MSP = {
-            send_message: function (code, data, cbSent, cbMsp) {
+            send_message: function (code, data, cbSent, cbMsp, callbackOnError) {
                 codes.push(code);
                 if (code === MSPCodes.MSP_MODE_RANGES_EXTRA) {
-                    MODE_RANGES_EXTRA = ${JSON.stringify(extraReply)};
+                    if (${JSON.stringify(!!crcFailOnExtra)}) {
+                        // the dispatcher skips the decode and, without callbackOnError, drops the callback
+                        if (!callbackOnError) { return; }
+                    } else {
+                        MODE_RANGES_EXTRA = ${JSON.stringify(extraReply)};
+                    }
                 }
                 if (cbMsp) { cbMsp({}); }
             }
@@ -160,6 +165,12 @@ test('auxiliary init treats an empty reply as unsupported', () => {
     const r = walkAuxiliaryInit('1.55.2', []);
     assert.deepEqual(r.extra, []);
     assert.equal(r.loaded, true);
+});
+
+test('auxiliary init still loads when the MSP_MODE_RANGES_EXTRA reply fails the CRC check', () => {
+    const r = walkAuxiliaryInit('1.55.2', EXTRA_OK, true);
+    assert.equal(r.loaded, true);
+    assert.deepEqual(r.extra, []);
 });
 
 test('auxiliary init requests it for a newer minor version', () => {
