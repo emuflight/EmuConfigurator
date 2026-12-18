@@ -36,7 +36,8 @@ TABS.auxiliary.initialize = function (callback) {
         MSP.send_message(MSPCodes.MSP_MODE_RANGES_EXTRA, false, false, function (info) {
             if (info && info.crcError) {
                 // a failed read is not "unsupported": retry, then load with Save refused so stored links are not overwritten
-                if (++extraReadAttempts < EXTRA_READ_ATTEMPTS) {
+                extraReadAttempts++;
+                if (extraReadAttempts < EXTRA_READ_ATTEMPTS) {
                     request_mode_ranges_extra();
                     return;
                 }
