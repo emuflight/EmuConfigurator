@@ -1805,6 +1805,9 @@
     "auxiliaryLinkToLinkedMode": {
         "message": "Not saved: a mode cannot link to a mode that is itself linked."
     },
+    "auxiliaryLinkTargetMissing": {
+        "message": "Not saved: a link targets a mode that is not available on this flight controller. Pick another target or choose none for that link."
+    },
     "auxiliarySaveFailed": {
         "message": "Save failed: a reply from the flight controller was damaged, so the settings may not be stored. Check them and save again."
     },

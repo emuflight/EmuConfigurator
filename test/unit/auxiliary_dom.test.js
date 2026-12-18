@@ -78,8 +78,9 @@ function openTab({ apiVersion, modeRanges, extra, extraCrcFailures, holdEeprom, 
                 }
                 if (cbMsp) { cbMsp({}); }
             },
-            beginProtectedSave: function () { return 1; },
-            endProtectedSave: function () {}
+            activeSaveCount: 0,
+            beginProtectedSave: function () { MSP.activeSaveCount++; return 1; },
+            endProtectedSave: function () { MSP.activeSaveCount = Math.max(0, MSP.activeSaveCount - 1); }
         };
         var bit_check = function (n, b) { return (n >> b) & 1; };
         var adjustBoxNameIfPeripheralWithModeID = function (id, name) { return name; };
@@ -301,4 +302,23 @@ test('save: a MSP_MODE_RANGES read during the chain does not change the slots st
     assert.equal(messages.length, RANGES.length, 'every slot of the draft is sent');
     assert.deepEqual(messages[2], [2, 13, 0, 0, 0, 1, 1]);
     assert.deepEqual(messages[3], [3, 0, 0, 0, 0, 0, 0]);
+});
+
+test('save: reopening the tab while a save chain is still sending does not allow a second chain', () => {
+    const w = openTab({ apiVersion: '1.55.2', modeRanges: RANGES, extra: EXTRA_LINKED, holdEeprom: true });
+    ev(w, `$('a.save').click();`);
+    ev(w, 'TABS.auxiliary.initialize(function () {});');
+    ev(w, `$('a.save').click();`);
+    assert.equal(sent(w, 'MSP_SET_MODE_RANGE').length, RANGES.length, 'only the first chain writes');
+    ev(w, 'heldEeprom({});');
+    ev(w, `$('a.save').click();`);
+    assert.equal(sent(w, 'MSP_SET_MODE_RANGE').length, RANGES.length * 2, 'Save works after the chain ends');
+});
+
+test('save: refused when a stored link targets a mode missing from the mode list', () => {
+    const extra = EXTRA_LINKED.map((e) => (e.linkedTo ? { id: e.id, modeLogic: e.modeLogic, linkedTo: 7 } : e));
+    const w = openTab({ apiVersion: '1.55.2', modeRanges: RANGES, extra });
+    ev(w, `$('a.save').click();`);
+    assert.equal(sent(w, 'MSP_SET_MODE_RANGE').length, 0, 'nothing is written');
+    assert.ok(JSON.parse(ev(w, 'JSON.stringify(logMessages)')).includes('auxiliaryLinkTargetMissing'));
 });
