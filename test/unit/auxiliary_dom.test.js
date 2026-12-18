@@ -24,7 +24,7 @@ const SCRIPTS = [
 const MODES = { names: ['ARM', 'ANGLE', 'HORIZON', 'BEEPER'], ids: [0, 1, 2, 13] };
 
 // Starts the tab in a fresh jsdom window and walks its init chain with a stubbed MSP.
-function openTab({ apiVersion, modeRanges, extra }) {
+function openTab({ apiVersion, modeRanges, extra, extraCrcFailures }) {
     const dom = new JSDOM('<!doctype html><html><body><div id="content"></div></body></html>', {
         runScripts: 'outside-only',
     });
@@ -41,6 +41,7 @@ function openTab({ apiVersion, modeRanges, extra }) {
         var MODE_RANGES = ${JSON.stringify(modeRanges)};
         var MODE_RANGES_EXTRA = [];
         var EXTRA_REPLY = ${JSON.stringify(extra)};
+        var crcFailuresLeft = ${extraCrcFailures || 0};
         var sentMessages = [];
         var i18n = { getMessage: function (k) { return k; }, localizePage: function () {} };
         var logMessages = [];
@@ -48,9 +49,16 @@ function openTab({ apiVersion, modeRanges, extra }) {
         var TABS = {};
         var ConfigStorage = { get: function (key, cb) { cb({}); }, set: function () {} };
         var MSP = {
-            send_message: function (code, data, cbSent, cbMsp) {
+            send_message: function (code, data, cbSent, cbMsp, callbackOnError) {
                 sentMessages.push({ code: code, data: data });
-                if (code === MSPCodes.MSP_MODE_RANGES_EXTRA) { MODE_RANGES_EXTRA = EXTRA_REPLY.slice(); }
+                if (code === MSPCodes.MSP_MODE_RANGES_EXTRA) {
+                    if (crcFailuresLeft > 0) {
+                        crcFailuresLeft--;
+                        if (callbackOnError && cbMsp) { cbMsp({ crcError: true }); }
+                        return;
+                    }
+                    MODE_RANGES_EXTRA = EXTRA_REPLY.slice();
+                }
                 if (cbMsp) { cbMsp({}); }
             },
             beginProtectedSave: function () { return 1; },
@@ -194,6 +202,20 @@ test('render: firmware 1.55.1 lacks MSP_MODE_RANGES_EXTRA, so Add Link is hidden
     for (let i = 0; i < MODES.names.length; i++) {
         assert.equal(w.eval(`$('#mode-${i} a.addLink').css('display')`), 'none', `mode ${i}`);
     }
+});
+
+test('save: refused when MSP_MODE_RANGES_EXTRA failed the CRC check on every attempt', () => {
+    const w = openTab({ apiVersion: '1.55.2', modeRanges: RANGES, extra: EXTRA_LINKED, extraCrcFailures: 3 });
+    w.eval(`$('a.save').click();`);
+    assert.equal(sent(w, 'MSP_SET_MODE_RANGE').length, 0, 'nothing is written');
+    assert.equal(sent(w, 'MSP_EEPROM_WRITE').length, 0, 'EEPROM is not written');
+    assert.ok(JSON.parse(w.eval('JSON.stringify(logMessages)')).includes('auxiliaryLinkedReadFailed'));
+});
+
+test('save: allowed when MSP_MODE_RANGES_EXTRA failed the CRC check once and the retry succeeded', () => {
+    const w = openTab({ apiVersion: '1.55.2', modeRanges: RANGES, extra: EXTRA_LINKED, extraCrcFailures: 1 });
+    w.eval(`$('a.save').click();`);
+    assert.equal(sent(w, 'MSP_SET_MODE_RANGE').length, RANGES.length);
 });
 
 test('save: a link to a mode that is itself linked is refused and nothing is sent', () => {

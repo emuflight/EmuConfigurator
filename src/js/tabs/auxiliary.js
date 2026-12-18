@@ -11,6 +11,10 @@ TABS.auxiliary.initialize = function (callback) {
     var prevChannelsValues = null;
     // true when the FC reports the API version and answered MSP_MODE_RANGES_EXTRA, i.e. linked modes can be read and written
     var linkedModesSupported = false;
+    // true when MSP_MODE_RANGES_EXTRA failed its CRC check on every attempt: the stored links are unknown, so Save is refused
+    var extraReadFailed = false;
+    var extraReadAttempts = 0;
+    var EXTRA_READ_ATTEMPTS = 3;
 
     function get_mode_ranges() {
         MSP.send_message(MSPCodes.MSP_MODE_RANGES, false, false, get_mode_ranges_extra);
@@ -24,7 +28,20 @@ TABS.auxiliary.initialize = function (callback) {
             get_box_ids();
             return;
         }
-        MSP.send_message(MSPCodes.MSP_MODE_RANGES_EXTRA, false, false, function () {
+        request_mode_ranges_extra();
+    }
+
+    function request_mode_ranges_extra() {
+        // callbackOnError: the dispatcher drops the callback of a CRC-failed reply otherwise
+        MSP.send_message(MSPCodes.MSP_MODE_RANGES_EXTRA, false, false, function (info) {
+            if (info && info.crcError) {
+                // a failed read is not "unsupported": retry, then load with Save refused so stored links are not overwritten
+                if (++extraReadAttempts < EXTRA_READ_ATTEMPTS) {
+                    request_mode_ranges_extra();
+                    return;
+                }
+                extraReadFailed = true;
+            }
             // a build that reports the version without the message leaves the array empty
             linkedModesSupported = MODE_RANGES_EXTRA.length > 0 &&
                 MODE_RANGES_EXTRA.length === MODE_RANGES.length;
@@ -32,7 +49,7 @@ TABS.auxiliary.initialize = function (callback) {
                 MODE_RANGES_EXTRA = [];
             }
             get_box_ids();
-        });
+        }, true);
     }
 
     function get_box_ids() {
@@ -336,6 +353,10 @@ TABS.auxiliary.initialize = function (callback) {
 
         // UI Hooks
         $('a.save').click(function () {
+            if (extraReadFailed) {
+                GUI.log(i18n.getMessage('auxiliaryLinkedReadFailed'));
+                return;
+            }
             // a link may not target a mode that is itself linked; the FC would drop the entry
             var linkedModeIds = {};
             $('.tab-auxiliary .modes .mode').each(function () {

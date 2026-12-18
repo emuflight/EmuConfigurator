@@ -95,7 +95,7 @@ test('sendModeRanges with no ranges completes without sending', () => {
 });
 
 // Walk the tab init chain with stubs and report which messages were requested.
-function walkAuxiliaryInit(apiVersion, extraReply) {
+function walkAuxiliaryInit(apiVersion, extraReply, crcFailOnExtra) {
     const ctx = createContext(FILES.concat(['src/js/tabs/auxiliary.js']), {
         TABS: {},
         GUI: {},
@@ -110,11 +110,18 @@ function walkAuxiliaryInit(apiVersion, extraReply) {
         var MODE_RANGES_EXTRA = [];
         var codes = [];
         var loaded = false;
+        var crcFailuresLeft = ${crcFailOnExtra === true ? 99 : (crcFailOnExtra || 0)};
         var $ = function () { return { load: function () { loaded = true; } }; };
         var MSP = {
-            send_message: function (code, data, cbSent, cbMsp) {
+            send_message: function (code, data, cbSent, cbMsp, callbackOnError) {
                 codes.push(code);
                 if (code === MSPCodes.MSP_MODE_RANGES_EXTRA) {
+                    if (crcFailuresLeft > 0) {
+                        crcFailuresLeft--;
+                        // the dispatcher skips the decode and, without callbackOnError, drops the callback
+                        if (callbackOnError && cbMsp) { cbMsp({ crcError: true }); }
+                        return;
+                    }
                     MODE_RANGES_EXTRA = ${JSON.stringify(extraReply)};
                 }
                 if (cbMsp) { cbMsp({}); }
@@ -160,6 +167,20 @@ test('auxiliary init treats an empty reply as unsupported', () => {
     const r = walkAuxiliaryInit('1.55.2', []);
     assert.deepEqual(r.extra, []);
     assert.equal(r.loaded, true);
+});
+
+test('auxiliary init retries a CRC-failed MSP_MODE_RANGES_EXTRA reply and keeps the data', () => {
+    const r = walkAuxiliaryInit('1.55.2', EXTRA_OK, 2);
+    assert.equal(r.codes.filter((c) => c === r.mspExtra).length, 3);
+    assert.equal(r.loaded, true);
+    assert.deepEqual(r.extra, EXTRA_OK);
+});
+
+test('auxiliary init stops after 3 CRC-failed attempts and still loads', () => {
+    const r = walkAuxiliaryInit('1.55.2', EXTRA_OK, true);
+    assert.equal(r.codes.filter((c) => c === r.mspExtra).length, 3);
+    assert.equal(r.loaded, true);
+    assert.deepEqual(r.extra, []);
 });
 
 test('auxiliary init requests it for a newer minor version', () => {
