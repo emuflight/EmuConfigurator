@@ -475,14 +475,24 @@ TABS.auxiliary.initialize = function (callback) {
             //
             // send data to FC
             //
-            mspHelper.sendModeRanges(save_to_eeprom);
+            mspHelper.sendModeRanges(save_to_eeprom, save_failed);
+
+            function save_failed() {
+                saveInFlight = false;
+                MSP.endProtectedSave(protectedSaveToken);
+                GUI.log(i18n.getMessage('auxiliarySaveFailed'));
+            }
 
             function save_to_eeprom() {
-                MSP.send_message(MSPCodes.MSP_EEPROM_WRITE, false, false, function () {
+                MSP.send_message(MSPCodes.MSP_EEPROM_WRITE, false, false, function (info) {
+                    if (info && info.crcError) {
+                        save_failed();
+                        return;
+                    }
                     saveInFlight = false;
                     MSP.endProtectedSave(protectedSaveToken);
                     GUI.log(i18n.getMessage('auxiliaryEepromSaved'));
-                });
+                }, true);
             }
         });
 

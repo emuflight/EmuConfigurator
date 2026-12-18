@@ -2104,17 +2104,20 @@ MspHelper.prototype.sendServoConfigurations = function(onCompleteCallback) {
     }
 };
 
-MspHelper.prototype.sendModeRanges = function(onCompleteCallback) {
-    var nextFunction = send_next_mode_range;
+MspHelper.prototype.sendModeRanges = function(onCompleteCallback, onErrorCallback) {
+    // A MSP_MODE_RANGES or MSP_MODE_RANGES_EXTRA read assigns new arrays to the globals. Keep the
+    // arrays of this save so a read that lands mid-chain cannot mix two reads into one slot.
+    var modeRanges = MODE_RANGES;
+    var modeRangesExtra = MODE_RANGES_EXTRA;
     var modeRangeIndex = 0;
-    if (MODE_RANGES.length === 0) {
+    if (modeRanges.length === 0) {
         onCompleteCallback();
     } else {
         send_next_mode_range();
     }
 
     function send_next_mode_range() {
-        var modeRange = MODE_RANGES[modeRangeIndex];
+        var modeRange = modeRanges[modeRangeIndex];
         var buffer = [];
         buffer.push8(modeRangeIndex)
               .push8(modeRange.id)
@@ -2123,7 +2126,7 @@ MspHelper.prototype.sendModeRanges = function(onCompleteCallback) {
               .push8((modeRange.range.end - 900) / 25);
 
         // linked-mode fields exist only when the FC supports MSP_MODE_RANGES_EXTRA
-        var modeRangeExtra = MODE_RANGES_EXTRA[modeRangeIndex];
+        var modeRangeExtra = modeRangesExtra[modeRangeIndex];
         if (modeRangeExtra) {
             buffer.push8(modeRangeExtra.modeLogic)
                   .push8(modeRangeExtra.linkedTo);
@@ -2131,10 +2134,15 @@ MspHelper.prototype.sendModeRanges = function(onCompleteCallback) {
 
         // prepare for next iteration
         modeRangeIndex++;
-        if (modeRangeIndex === MODE_RANGES.length) {
-            nextFunction = onCompleteCallback;
-        }
-        MSP.send_message(MSPCodes.MSP_SET_MODE_RANGE, buffer, false, nextFunction);
+        var nextFunction = modeRangeIndex === modeRanges.length ? onCompleteCallback : send_next_mode_range;
+        // with an error callback, a reply that fails the CRC check still reaches the callback
+        MSP.send_message(MSPCodes.MSP_SET_MODE_RANGE, buffer, false, function (info) {
+            if (onErrorCallback && info && info.crcError) {
+                onErrorCallback();
+                return;
+            }
+            nextFunction();
+        }, !!onErrorCallback);
     }
 };
 

@@ -23,8 +23,12 @@ const SCRIPTS = [
 // Mode names and permanent IDs: ARM=0, ANGLE=1, HORIZON=2, BEEPER=13.
 const MODES = { names: ['ARM', 'ANGLE', 'HORIZON', 'BEEPER'], ids: [0, 1, 2, 13] };
 
+const contexts = new WeakMap();
+// Runs code as a script in the window's context, as AGENTS.md requires, never eval.
+const ev = (w, code) => new vm.Script(code).runInContext(contexts.get(w));
+
 // Starts the tab in a fresh jsdom window and walks its init chain with a stubbed MSP.
-function openTab({ apiVersion, modeRanges, extra, extraCrcFailures, holdEeprom }) {
+function openTab({ apiVersion, modeRanges, extra, extraCrcFailures, holdEeprom, holdSlot, failName }) {
     const dom = new JSDOM('<!doctype html><html><body><div id="content"></div></body></html>', {
         runScripts: 'outside-only',
     });
@@ -32,6 +36,7 @@ function openTab({ apiVersion, modeRanges, extra, extraCrcFailures, holdEeprom }
     // run as scripts, not eval: the files start with 'use strict' and must still define globals
     const context = dom.getInternalVMContext();
     const runScript = (code, filename) => new vm.Script(code, { filename }).runInContext(context);
+    contexts.set(w, context);
     runScript(`
         var CONFIG = { apiVersion: '${apiVersion}', mode: 0, armingDisableCount: 0, armingDisableFlags: 0 };
         var RC = { active_channels: 8, channels: [1500, 1500, 1500, 1500, 1500, 1500, 1500, 1500] };
@@ -44,6 +49,9 @@ function openTab({ apiVersion, modeRanges, extra, extraCrcFailures, holdEeprom }
         var crcFailuresLeft = ${extraCrcFailures || 0};
         var holdEeprom = ${holdEeprom ? 'true' : 'false'};
         var heldEeprom = null;
+        var holdSlot = ${holdSlot ? 'true' : 'false'};
+        var heldSlot = null;
+        var failName = ${JSON.stringify(failName || null)};
         var sentMessages = [];
         var i18n = { getMessage: function (k) { return k; }, localizePage: function () {} };
         var logMessages = [];
@@ -53,6 +61,12 @@ function openTab({ apiVersion, modeRanges, extra, extraCrcFailures, holdEeprom }
         var MSP = {
             send_message: function (code, data, cbSent, cbMsp, callbackOnError) {
                 sentMessages.push({ code: code, data: data });
+                if (failName && code === MSPCodes[failName]) {
+                    failName = null;
+                    if (callbackOnError && cbMsp) { cbMsp({ crcError: true }); }
+                    return;
+                }
+                if (code === MSPCodes.MSP_SET_MODE_RANGE && holdSlot && heldSlot === null) { heldSlot = cbMsp; return; }
                 if (code === MSPCodes.MSP_EEPROM_WRITE && holdEeprom) { heldEeprom = cbMsp; return; }
                 if (code === MSPCodes.MSP_MODE_RANGES_EXTRA) {
                     if (crcFailuresLeft > 0) {
@@ -80,11 +94,11 @@ function openTab({ apiVersion, modeRanges, extra, extraCrcFailures, holdEeprom }
         cb.call(this[0]);
         return this;
     };
-    w.eval('TABS.auxiliary.initialize(function () {});');
+    ev(w, 'TABS.auxiliary.initialize(function () {});');
     return w;
 }
 
-const sent = (w, codeName) => JSON.parse(w.eval(
+const sent = (w, codeName) => JSON.parse(ev(w,
     `JSON.stringify(sentMessages.filter(function (m) { return m.code === MSPCodes.${codeName}; })` +
     `.map(function (m) { return m.data; }))`));
 
@@ -103,14 +117,14 @@ const EXTRA_LINKED = [
 
 test('render: logic dropdown offers both OR and AND', () => {
     const w = openTab({ apiVersion: '1.55.2', modeRanges: RANGES, extra: EXTRA_LINKED });
-    const options = JSON.parse(w.eval(
+    const options = JSON.parse(ev(w,
         `JSON.stringify($('#tab-auxiliary-templates .link .logic option').map(function () { return this.value; }).get())`));
     assert.deepEqual(options, ['0', '1']);
 });
 
 test('render: logic dropdown offers only OR on firmware below 1.55.2', () => {
     const w = openTab({ apiVersion: '1.55.0', modeRanges: RANGES, extra: [] });
-    const options = JSON.parse(w.eval(
+    const options = JSON.parse(ev(w,
         `JSON.stringify($('#tab-auxiliary-templates .range .logic option').map(function () { return this.value; }).get())`));
     assert.deepEqual(options, ['0']);
 });
@@ -118,36 +132,36 @@ test('render: logic dropdown offers only OR on firmware below 1.55.2', () => {
 test('render: a linked entry shows as a link with its target and AND logic', () => {
     const w = openTab({ apiVersion: '1.55.2', modeRanges: RANGES, extra: EXTRA_LINKED });
     // BEEPER is mode index 3
-    assert.equal(w.eval(`$('#mode-3 .link').length`), 1);
-    assert.equal(w.eval(`$('#mode-3 .link .linkedTo').val()`), '1');
-    assert.equal(w.eval(`$('#mode-3 .link .logic').val()`), '1');
-    assert.equal(w.eval(`$('#mode-3 .range').length`), 0, 'sentinel range must not render as a range');
-    assert.equal(w.eval(`$('#mode-1 .range').length`), 1);
+    assert.equal(ev(w, `$('#mode-3 .link').length`), 1);
+    assert.equal(ev(w, `$('#mode-3 .link .linkedTo').val()`), '1');
+    assert.equal(ev(w, `$('#mode-3 .link .logic').val()`), '1');
+    assert.equal(ev(w, `$('#mode-3 .range').length`), 0, 'sentinel range must not render as a range');
+    assert.equal(ev(w, `$('#mode-1 .range').length`), 1);
 });
 
 test('render: link targets are sorted by name with the empty option first', () => {
     const w = openTab({ apiVersion: '1.55.2', modeRanges: RANGES, extra: EXTRA_LINKED });
-    const texts = JSON.parse(w.eval(
+    const texts = JSON.parse(ev(w,
         `JSON.stringify($('#tab-auxiliary-templates .link .linkedTo option').map(function () { return this.text; }).get())`));
     assert.deepEqual(texts, ['', 'ANGLE', 'BEEPER', 'HORIZON']);
 });
 
 test('render: Add Link is visible for non-ARM modes and hidden for ARM when supported', () => {
     const w = openTab({ apiVersion: '1.55.2', modeRanges: RANGES, extra: EXTRA_LINKED });
-    assert.equal(w.eval(`$('#mode-0 a.addLink').css('display')`), 'none');
-    assert.notEqual(w.eval(`$('#mode-1 a.addLink').css('display')`), 'none');
+    assert.equal(ev(w, `$('#mode-0 a.addLink').css('display')`), 'none');
+    assert.notEqual(ev(w, `$('#mode-1 a.addLink').css('display')`), 'none');
 });
 
 test('render: Add Link is hidden for every mode on firmware below 1.55.2', () => {
     const w = openTab({ apiVersion: '1.55.0', modeRanges: RANGES, extra: [] });
     for (let i = 0; i < MODES.names.length; i++) {
-        assert.equal(w.eval(`$('#mode-${i} a.addLink').css('display')`), 'none', `mode ${i}`);
+        assert.equal(ev(w, `$('#mode-${i} a.addLink').css('display')`), 'none', `mode ${i}`);
     }
 });
 
 test('save: link fields are sent with every MSP_SET_MODE_RANGE when supported', () => {
     const w = openTab({ apiVersion: '1.55.2', modeRanges: RANGES, extra: EXTRA_LINKED });
-    w.eval(`$('a.save').click();`);
+    ev(w, `$('a.save').click();`);
     const messages = sent(w, 'MSP_SET_MODE_RANGE');
     assert.equal(messages.length, RANGES.length);
     for (const data of messages) {
@@ -164,7 +178,7 @@ test('save: link fields are sent with every MSP_SET_MODE_RANGE when supported', 
 test('save: a link added through the UI is sent with the chosen target and logic', () => {
     const w = openTab({ apiVersion: '1.55.2', modeRanges: RANGES, extra: EXTRA_LINKED });
     // add a link to HORIZON (mode index 2, id 2) targeting ANGLE (id 1) with AND logic
-    w.eval(`
+    ev(w, `
         $('#mode-2 a.addLink').click();
         $('#mode-2 .link .linkedTo').val('1');
         $('#mode-2 .link .logic').val('1');
@@ -178,7 +192,7 @@ test('save: a link added through the UI is sent with the chosen target and logic
 
 test('save: a link with no target selected is dropped', () => {
     const w = openTab({ apiVersion: '1.55.2', modeRanges: RANGES, extra: EXTRA_LINKED });
-    w.eval(`
+    ev(w, `
         $('#mode-2 a.addLink').click();   // target stays blank
         $('a.save').click();
     `);
@@ -189,7 +203,7 @@ test('save: a link with no target selected is dropped', () => {
 
 test('save: firmware below 1.55.2 receives the legacy 5-byte form', () => {
     const w = openTab({ apiVersion: '1.55.0', modeRanges: RANGES, extra: [] });
-    w.eval(`$('a.save').click();`);
+    ev(w, `$('a.save').click();`);
     const messages = sent(w, 'MSP_SET_MODE_RANGE');
     assert.equal(messages.length, RANGES.length);
     for (const data of messages) {
@@ -199,61 +213,92 @@ test('save: firmware below 1.55.2 receives the legacy 5-byte form', () => {
 
 test('render: firmware 1.55.1 lacks MSP_MODE_RANGES_EXTRA, so Add Link is hidden and logic is OR only', () => {
     const w = openTab({ apiVersion: '1.55.1', modeRanges: RANGES, extra: EXTRA_LINKED });
-    const options = JSON.parse(w.eval(
+    const options = JSON.parse(ev(w,
         `JSON.stringify($('#tab-auxiliary-templates .range .logic option').map(function () { return this.value; }).get())`));
     assert.deepEqual(options, ['0']);
     for (let i = 0; i < MODES.names.length; i++) {
-        assert.equal(w.eval(`$('#mode-${i} a.addLink').css('display')`), 'none', `mode ${i}`);
+        assert.equal(ev(w, `$('#mode-${i} a.addLink').css('display')`), 'none', `mode ${i}`);
     }
 });
 
 test('save: refused when MSP_MODE_RANGES_EXTRA failed the CRC check on every attempt', () => {
     const w = openTab({ apiVersion: '1.55.2', modeRanges: RANGES, extra: EXTRA_LINKED, extraCrcFailures: 3 });
-    w.eval(`$('a.save').click();`);
+    ev(w, `$('a.save').click();`);
     assert.equal(sent(w, 'MSP_SET_MODE_RANGE').length, 0, 'nothing is written');
     assert.equal(sent(w, 'MSP_EEPROM_WRITE').length, 0, 'EEPROM is not written');
-    assert.ok(JSON.parse(w.eval('JSON.stringify(logMessages)')).includes('auxiliaryLinkedReadFailed'));
+    assert.ok(JSON.parse(ev(w, 'JSON.stringify(logMessages)')).includes('auxiliaryLinkedReadFailed'));
 });
 
 test('save: allowed when MSP_MODE_RANGES_EXTRA failed the CRC check once and the retry succeeded', () => {
     const w = openTab({ apiVersion: '1.55.2', modeRanges: RANGES, extra: EXTRA_LINKED, extraCrcFailures: 1 });
-    w.eval(`$('a.save').click();`);
+    ev(w, `$('a.save').click();`);
     assert.equal(sent(w, 'MSP_SET_MODE_RANGE').length, RANGES.length);
 });
 
 test('save: a second Save while the first chain is in flight sends nothing; Save works again after EEPROM_WRITE completes', () => {
     const w = openTab({ apiVersion: '1.55.2', modeRanges: RANGES, extra: EXTRA_LINKED, holdEeprom: true });
-    w.eval(`$('a.save').click();`);
-    w.eval(`$('a.save').click();`);
+    ev(w, `$('a.save').click();`);
+    ev(w, `$('a.save').click();`);
     assert.equal(sent(w, 'MSP_SET_MODE_RANGE').length, RANGES.length, 'only the first save writes');
-    w.eval('heldEeprom({});');
-    w.eval(`$('a.save').click();`);
+    ev(w, 'heldEeprom({});');
+    ev(w, `$('a.save').click();`);
     assert.equal(sent(w, 'MSP_SET_MODE_RANGE').length, RANGES.length * 2, 'a save after completion writes again');
 });
 
 test('save: a link to a mode that is itself linked is refused and nothing is sent', () => {
     const w = openTab({ apiVersion: '1.55.2', modeRanges: RANGES, extra: EXTRA_LINKED });
     // BEEPER (id 13) is linked to ANGLE; link HORIZON to BEEPER
-    w.eval(`
+    ev(w, `
         $('#mode-2 a.addLink').click();
         $('#mode-2 .link .linkedTo').val('13');
         $('a.save').click();
     `);
     assert.equal(sent(w, 'MSP_SET_MODE_RANGE').length, 0);
     assert.equal(sent(w, 'MSP_EEPROM_WRITE').length, 0);
-    assert.deepEqual(JSON.parse(w.eval('JSON.stringify(logMessages)')), ['auxiliaryLinkToLinkedMode']);
+    assert.deepEqual(JSON.parse(ev(w, 'JSON.stringify(logMessages)')), ['auxiliaryLinkToLinkedMode']);
 });
 
 test('save: linking to a mode that has only ranges is accepted', () => {
     const w = openTab({ apiVersion: '1.55.2', modeRanges: RANGES, extra: EXTRA_LINKED });
     // ANGLE (id 1) has a range and no link
-    w.eval(`
+    ev(w, `
         $('#mode-2 a.addLink').click();
         $('#mode-2 .link .linkedTo').val('1');
         $('a.save').click();
     `);
     assert.ok(sent(w, 'MSP_SET_MODE_RANGE').length > 0);
     assert.equal(sent(w, 'MSP_EEPROM_WRITE').length, 1);
-    const log = JSON.parse(w.eval('JSON.stringify(logMessages)'));
+    const log = JSON.parse(ev(w, 'JSON.stringify(logMessages)'));
     assert.equal(log.includes('auxiliaryLinkToLinkedMode'), false);
+});
+
+test('save: a CRC-failed MSP_SET_MODE_RANGE reply stops the chain, logs the failure and releases Save', () => {
+    const w = openTab({ apiVersion: '1.55.2', modeRanges: RANGES, extra: EXTRA_LINKED, failName: 'MSP_SET_MODE_RANGE' });
+    ev(w, `$('a.save').click();`);
+    assert.equal(sent(w, 'MSP_SET_MODE_RANGE').length, 1, 'chain stops at the failed slot');
+    assert.equal(sent(w, 'MSP_EEPROM_WRITE').length, 0);
+    assert.ok(JSON.parse(ev(w, 'JSON.stringify(logMessages)')).includes('auxiliarySaveFailed'));
+    ev(w, `$('a.save').click();`);
+    assert.equal(sent(w, 'MSP_EEPROM_WRITE').length, 1, 'a later Save runs the whole chain');
+});
+
+test('save: a CRC-failed MSP_EEPROM_WRITE reply logs the failure and releases Save', () => {
+    const w = openTab({ apiVersion: '1.55.2', modeRanges: RANGES, extra: EXTRA_LINKED, failName: 'MSP_EEPROM_WRITE' });
+    ev(w, `$('a.save').click();`);
+    const logs = JSON.parse(ev(w, 'JSON.stringify(logMessages)'));
+    assert.ok(logs.includes('auxiliarySaveFailed'));
+    assert.ok(!logs.includes('auxiliaryEepromSaved'));
+    ev(w, `$('a.save').click();`);
+    assert.equal(sent(w, 'MSP_SET_MODE_RANGE').length, RANGES.length * 2, 'a later Save writes again');
+});
+
+test('save: a MSP_MODE_RANGES read during the chain does not change the slots still to send', () => {
+    const w = openTab({ apiVersion: '1.55.2', modeRanges: RANGES, extra: EXTRA_LINKED, holdSlot: true });
+    ev(w, `$('a.save').click();`);
+    // another tab's read replaces the ranges but not the extra array
+    ev(w, `MODE_RANGES = [{ id: 5, auxChannelIndex: 0, range: { start: 900, end: 900 } }]; MODE_RANGES_EXTRA = []; heldSlot({});`);
+    const messages = sent(w, 'MSP_SET_MODE_RANGE');
+    assert.equal(messages.length, RANGES.length, 'every slot of the draft is sent');
+    assert.deepEqual(messages[2], [2, 13, 0, 0, 0, 1, 1]);
+    assert.deepEqual(messages[3], [3, 0, 0, 0, 0, 0, 0]);
 });
