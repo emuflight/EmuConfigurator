@@ -14,7 +14,7 @@ const FILES = [
 function makeContext() {
     const ctx = createContext(FILES, { MSP: {} });
     run(ctx, `
-        var CONFIG = { apiVersion: '1.55.1' };
+        var CONFIG = { apiVersion: '1.55.2' };
         var MODE_RANGES = [];
         var MODE_RANGES_EXTRA = [];
         var sent = [];
@@ -144,20 +144,20 @@ test('auxiliary init does not request MSP_MODE_RANGES_EXTRA below the gate versi
 });
 
 test('auxiliary init requests MSP_MODE_RANGES_EXTRA at the gate version and keeps a valid reply', () => {
-    const r = walkAuxiliaryInit(walkAuxiliaryInit('1.55.1', []).gate, EXTRA_OK);
+    const r = walkAuxiliaryInit(walkAuxiliaryInit('1.55.2', []).gate, EXTRA_OK);
     assert.equal(r.codes.includes(r.mspExtra), true);
     assert.equal(r.loaded, true);
     assert.deepEqual(r.extra, EXTRA_OK);
 });
 
 test('auxiliary init discards a reply whose length does not match MODE_RANGES', () => {
-    const r = walkAuxiliaryInit('1.55.1', [{ id: 0, modeLogic: 0, linkedTo: 0 }]);
+    const r = walkAuxiliaryInit('1.55.2', [{ id: 0, modeLogic: 0, linkedTo: 0 }]);
     assert.equal(r.codes.includes(r.mspExtra), true);
     assert.deepEqual(r.extra, []);
 });
 
 test('auxiliary init treats an empty reply as unsupported', () => {
-    const r = walkAuxiliaryInit('1.55.1', []);
+    const r = walkAuxiliaryInit('1.55.2', []);
     assert.deepEqual(r.extra, []);
     assert.equal(r.loaded, true);
 });

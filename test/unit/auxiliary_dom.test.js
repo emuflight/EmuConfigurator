@@ -91,13 +91,13 @@ const EXTRA_LINKED = [
 ];
 
 test('render: logic dropdown offers both OR and AND', () => {
-    const w = openTab({ apiVersion: '1.55.1', modeRanges: RANGES, extra: EXTRA_LINKED });
+    const w = openTab({ apiVersion: '1.55.2', modeRanges: RANGES, extra: EXTRA_LINKED });
     const options = JSON.parse(w.eval(
         `JSON.stringify($('#tab-auxiliary-templates .link .logic option').map(function () { return this.value; }).get())`));
     assert.deepEqual(options, ['0', '1']);
 });
 
-test('render: logic dropdown offers only OR on firmware below 1.55.1', () => {
+test('render: logic dropdown offers only OR on firmware below 1.55.2', () => {
     const w = openTab({ apiVersion: '1.55.0', modeRanges: RANGES, extra: [] });
     const options = JSON.parse(w.eval(
         `JSON.stringify($('#tab-auxiliary-templates .range .logic option').map(function () { return this.value; }).get())`));
@@ -105,7 +105,7 @@ test('render: logic dropdown offers only OR on firmware below 1.55.1', () => {
 });
 
 test('render: a linked entry shows as a link with its target and AND logic', () => {
-    const w = openTab({ apiVersion: '1.55.1', modeRanges: RANGES, extra: EXTRA_LINKED });
+    const w = openTab({ apiVersion: '1.55.2', modeRanges: RANGES, extra: EXTRA_LINKED });
     // BEEPER is mode index 3
     assert.equal(w.eval(`$('#mode-3 .link').length`), 1);
     assert.equal(w.eval(`$('#mode-3 .link .linkedTo').val()`), '1');
@@ -115,19 +115,19 @@ test('render: a linked entry shows as a link with its target and AND logic', () 
 });
 
 test('render: link targets are sorted by name with the empty option first', () => {
-    const w = openTab({ apiVersion: '1.55.1', modeRanges: RANGES, extra: EXTRA_LINKED });
+    const w = openTab({ apiVersion: '1.55.2', modeRanges: RANGES, extra: EXTRA_LINKED });
     const texts = JSON.parse(w.eval(
         `JSON.stringify($('#tab-auxiliary-templates .link .linkedTo option').map(function () { return this.text; }).get())`));
     assert.deepEqual(texts, ['', 'ANGLE', 'BEEPER', 'HORIZON']);
 });
 
 test('render: Add Link is visible for non-ARM modes and hidden for ARM when supported', () => {
-    const w = openTab({ apiVersion: '1.55.1', modeRanges: RANGES, extra: EXTRA_LINKED });
+    const w = openTab({ apiVersion: '1.55.2', modeRanges: RANGES, extra: EXTRA_LINKED });
     assert.equal(w.eval(`$('#mode-0 a.addLink').css('display')`), 'none');
     assert.notEqual(w.eval(`$('#mode-1 a.addLink').css('display')`), 'none');
 });
 
-test('render: Add Link is hidden for every mode on firmware below 1.55.1', () => {
+test('render: Add Link is hidden for every mode on firmware below 1.55.2', () => {
     const w = openTab({ apiVersion: '1.55.0', modeRanges: RANGES, extra: [] });
     for (let i = 0; i < MODES.names.length; i++) {
         assert.equal(w.eval(`$('#mode-${i} a.addLink').css('display')`), 'none', `mode ${i}`);
@@ -135,7 +135,7 @@ test('render: Add Link is hidden for every mode on firmware below 1.55.1', () =>
 });
 
 test('save: link fields are sent with every MSP_SET_MODE_RANGE when supported', () => {
-    const w = openTab({ apiVersion: '1.55.1', modeRanges: RANGES, extra: EXTRA_LINKED });
+    const w = openTab({ apiVersion: '1.55.2', modeRanges: RANGES, extra: EXTRA_LINKED });
     w.eval(`$('a.save').click();`);
     const messages = sent(w, 'MSP_SET_MODE_RANGE');
     assert.equal(messages.length, RANGES.length);
@@ -151,7 +151,7 @@ test('save: link fields are sent with every MSP_SET_MODE_RANGE when supported', 
 });
 
 test('save: a link added through the UI is sent with the chosen target and logic', () => {
-    const w = openTab({ apiVersion: '1.55.1', modeRanges: RANGES, extra: EXTRA_LINKED });
+    const w = openTab({ apiVersion: '1.55.2', modeRanges: RANGES, extra: EXTRA_LINKED });
     // add a link to HORIZON (mode index 2, id 2) targeting ANGLE (id 1) with AND logic
     w.eval(`
         $('#mode-2 a.addLink').click();
@@ -166,7 +166,7 @@ test('save: a link added through the UI is sent with the chosen target and logic
 });
 
 test('save: a link with no target selected is dropped', () => {
-    const w = openTab({ apiVersion: '1.55.1', modeRanges: RANGES, extra: EXTRA_LINKED });
+    const w = openTab({ apiVersion: '1.55.2', modeRanges: RANGES, extra: EXTRA_LINKED });
     w.eval(`
         $('#mode-2 a.addLink').click();   // target stays blank
         $('a.save').click();
@@ -176,7 +176,7 @@ test('save: a link with no target selected is dropped', () => {
     assert.equal(messages.length, RANGES.length, 'slot count is preserved with padding');
 });
 
-test('save: firmware below 1.55.1 receives the legacy 5-byte form', () => {
+test('save: firmware below 1.55.2 receives the legacy 5-byte form', () => {
     const w = openTab({ apiVersion: '1.55.0', modeRanges: RANGES, extra: [] });
     w.eval(`$('a.save').click();`);
     const messages = sent(w, 'MSP_SET_MODE_RANGE');
@@ -186,8 +186,18 @@ test('save: firmware below 1.55.1 receives the legacy 5-byte form', () => {
     }
 });
 
-test('save: a link to a mode that is itself linked is refused and nothing is sent', () => {
+test('render: firmware 1.55.1 lacks MSP_MODE_RANGES_EXTRA, so Add Link is hidden and logic is OR only', () => {
     const w = openTab({ apiVersion: '1.55.1', modeRanges: RANGES, extra: EXTRA_LINKED });
+    const options = JSON.parse(w.eval(
+        `JSON.stringify($('#tab-auxiliary-templates .range .logic option').map(function () { return this.value; }).get())`));
+    assert.deepEqual(options, ['0']);
+    for (let i = 0; i < MODES.names.length; i++) {
+        assert.equal(w.eval(`$('#mode-${i} a.addLink').css('display')`), 'none', `mode ${i}`);
+    }
+});
+
+test('save: a link to a mode that is itself linked is refused and nothing is sent', () => {
+    const w = openTab({ apiVersion: '1.55.2', modeRanges: RANGES, extra: EXTRA_LINKED });
     // BEEPER (id 13) is linked to ANGLE; link HORIZON to BEEPER
     w.eval(`
         $('#mode-2 a.addLink').click();
@@ -200,7 +210,7 @@ test('save: a link to a mode that is itself linked is refused and nothing is sen
 });
 
 test('save: linking to a mode that has only ranges is accepted', () => {
-    const w = openTab({ apiVersion: '1.55.1', modeRanges: RANGES, extra: EXTRA_LINKED });
+    const w = openTab({ apiVersion: '1.55.2', modeRanges: RANGES, extra: EXTRA_LINKED });
     // ANGLE (id 1) has a range and no link
     w.eval(`
         $('#mode-2 a.addLink').click();

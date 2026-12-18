@@ -3,7 +3,7 @@
 TABS.auxiliary = {};
 
 // first MSP API version with MSP_MODE_RANGES_EXTRA and the linked-mode fields of MSP_SET_MODE_RANGE
-TABS.auxiliary.LINKED_MODES_API_VERSION = '1.55.1';
+TABS.auxiliary.LINKED_MODES_API_VERSION = '1.55.2';
 
 TABS.auxiliary.initialize = function (callback) {
     GUI.active_tab_ref = this;
@@ -17,7 +17,7 @@ TABS.auxiliary.initialize = function (callback) {
     }
 
     function get_mode_ranges_extra() {
-        // MSP_MODE_RANGES_EXTRA was added in API 1.55.1; do not send it to older firmware
+        // MSP_MODE_RANGES_EXTRA was added in API 1.55.2; do not send it to older firmware
         MODE_RANGES_EXTRA = [];
         if (!semver.gte(CONFIG.apiVersion, TABS.auxiliary.LINKED_MODES_API_VERSION)) {
             linkedModesSupported = false;
