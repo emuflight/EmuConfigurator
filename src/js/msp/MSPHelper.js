@@ -801,7 +801,7 @@ MspHelper.prototype.process_data = function(dataHandler) {
                     RX_CONFIG.sbus_baud_fast = data.readU8();
                 }
                 //end MSP 1.51
-                if (semver.gte(CONFIG.apiVersion, "1.55.2")) {
+                if (semver.gte(CONFIG.apiVersion, "1.55.3")) {
                     RX_CONFIG.usbDeviceType = data.readU8();
                     RX_CONFIG.elrsUid = [];
                     for (var elrsReadIdx = 0; elrsReadIdx < 6; elrsReadIdx++) {
@@ -1636,7 +1636,7 @@ MspHelper.prototype.crunch = function(code) {
                 buffer.push8(RX_CONFIG.sbus_baud_fast);
             }
             //end MSP 1.51
-            if (semver.gte(CONFIG.apiVersion, "1.55.2")) {
+            if (semver.gte(CONFIG.apiVersion, "1.55.3")) {
                 // The firmware reads the USB type before the UID, so send the value it reported.
                 buffer.push8(RX_CONFIG.usbDeviceType);
                 for (var elrsIdx = 0; elrsIdx < 6; elrsIdx++) {

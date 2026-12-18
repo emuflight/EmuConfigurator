@@ -1,5 +1,5 @@
 'use strict';
-// rx_spi_protocol is an index into this list; EXPRESSLRS is index 15 from API 1.55.2.
+// rx_spi_protocol is an index into this list; EXPRESSLRS is index 15 from API 1.55.3.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { createContext, run } = require('./harness');
@@ -9,13 +9,13 @@ function types(apiVersion) {
     return run(ctx, `TABS.configuration.spiRxTypes(${JSON.stringify(apiVersion)})`);
 }
 
-test('API 1.55.2 lists EXPRESSLRS at index 15', () => {
-    assert.equal(types('1.55.2')[15], 'EXPRESSLRS');
-    assert.equal(types('1.55.2').length, 16);
+test('API 1.55.3 lists EXPRESSLRS at index 15', () => {
+    assert.equal(types('1.55.3')[15], 'EXPRESSLRS');
+    assert.equal(types('1.55.3').length, 16);
 });
 
-test('API 1.55.1 stops at REDPINE (index 14)', () => {
-    const t = types('1.55.1');
+test('API 1.55.2 stops at REDPINE (index 14)', () => {
+    const t = types('1.55.2');
     assert.equal(t.length, 15);
     assert.equal(t[14], 'REDPINE');
 });

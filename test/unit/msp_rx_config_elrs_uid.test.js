@@ -1,5 +1,5 @@
 'use strict';
-// MSP_RX_CONFIG gains the USB type and the 6-byte ExpressLRS UID in API 1.55.2. Older firmware keeps the old layout.
+// MSP_RX_CONFIG gains the USB type and the 6-byte ExpressLRS UID in API 1.55.3. Older firmware keeps the old layout.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { createContext, run } = require('./harness');
@@ -41,24 +41,24 @@ function decode(apiVersion, bytes) {
     return ctx;
 }
 
-test('SET_RX_CONFIG on API 1.55.1 sends no USB type or UID', () => {
-    assert.equal(encode('1.55.1').length, OLD_LENGTH);
+test('SET_RX_CONFIG on API 1.55.2 sends no USB type or UID', () => {
+    assert.equal(encode('1.55.2').length, OLD_LENGTH);
 });
 
-test('SET_RX_CONFIG on API 1.55.2 appends the USB type then the UID', () => {
-    const out = encode('1.55.2');
+test('SET_RX_CONFIG on API 1.55.3 appends the USB type then the UID', () => {
+    const out = encode('1.55.3');
     assert.equal(out.length, OLD_LENGTH + 7);
     assert.deepEqual(out.slice(OLD_LENGTH), [3, 79, 4, 253, 130, 33, 85]);
 });
 
-test('RX_CONFIG reply on API 1.55.2 reads the USB type and the UID', () => {
+test('RX_CONFIG reply on API 1.55.3 reads the USB type and the UID', () => {
     const bytes = new Array(OLD_LENGTH).fill(0).concat([2, 1, 2, 3, 4, 5, 6]);
-    const ctx = decode('1.55.2', bytes);
+    const ctx = decode('1.55.3', bytes);
     assert.equal(run(ctx, 'RX_CONFIG.usbDeviceType'), 2);
     assert.deepEqual(Array.from(run(ctx, 'RX_CONFIG.elrsUid')), [1, 2, 3, 4, 5, 6]);
 });
 
-test('RX_CONFIG reply on API 1.55.1 leaves the UID untouched', () => {
-    const ctx = decode('1.55.1', new Array(OLD_LENGTH).fill(0));
+test('RX_CONFIG reply on API 1.55.2 leaves the UID untouched', () => {
+    const ctx = decode('1.55.2', new Array(OLD_LENGTH).fill(0));
     assert.deepEqual(Array.from(run(ctx, 'RX_CONFIG.elrsUid')), [0, 0, 0, 0, 0, 0]);
 });
