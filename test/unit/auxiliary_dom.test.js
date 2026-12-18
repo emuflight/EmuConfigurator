@@ -24,7 +24,7 @@ const SCRIPTS = [
 const MODES = { names: ['ARM', 'ANGLE', 'HORIZON', 'BEEPER'], ids: [0, 1, 2, 13] };
 
 // Starts the tab in a fresh jsdom window and walks its init chain with a stubbed MSP.
-function openTab({ apiVersion, modeRanges, extra, extraCrcFailures }) {
+function openTab({ apiVersion, modeRanges, extra, extraCrcFailures, holdEeprom }) {
     const dom = new JSDOM('<!doctype html><html><body><div id="content"></div></body></html>', {
         runScripts: 'outside-only',
     });
@@ -42,6 +42,8 @@ function openTab({ apiVersion, modeRanges, extra, extraCrcFailures }) {
         var MODE_RANGES_EXTRA = [];
         var EXTRA_REPLY = ${JSON.stringify(extra)};
         var crcFailuresLeft = ${extraCrcFailures || 0};
+        var holdEeprom = ${holdEeprom ? 'true' : 'false'};
+        var heldEeprom = null;
         var sentMessages = [];
         var i18n = { getMessage: function (k) { return k; }, localizePage: function () {} };
         var logMessages = [];
@@ -51,6 +53,7 @@ function openTab({ apiVersion, modeRanges, extra, extraCrcFailures }) {
         var MSP = {
             send_message: function (code, data, cbSent, cbMsp, callbackOnError) {
                 sentMessages.push({ code: code, data: data });
+                if (code === MSPCodes.MSP_EEPROM_WRITE && holdEeprom) { heldEeprom = cbMsp; return; }
                 if (code === MSPCodes.MSP_MODE_RANGES_EXTRA) {
                     if (crcFailuresLeft > 0) {
                         crcFailuresLeft--;
@@ -216,6 +219,16 @@ test('save: allowed when MSP_MODE_RANGES_EXTRA failed the CRC check once and the
     const w = openTab({ apiVersion: '1.55.2', modeRanges: RANGES, extra: EXTRA_LINKED, extraCrcFailures: 1 });
     w.eval(`$('a.save').click();`);
     assert.equal(sent(w, 'MSP_SET_MODE_RANGE').length, RANGES.length);
+});
+
+test('save: a second Save while the first chain is in flight sends nothing; Save works again after EEPROM_WRITE completes', () => {
+    const w = openTab({ apiVersion: '1.55.2', modeRanges: RANGES, extra: EXTRA_LINKED, holdEeprom: true });
+    w.eval(`$('a.save').click();`);
+    w.eval(`$('a.save').click();`);
+    assert.equal(sent(w, 'MSP_SET_MODE_RANGE').length, RANGES.length, 'only the first save writes');
+    w.eval('heldEeprom({});');
+    w.eval(`$('a.save').click();`);
+    assert.equal(sent(w, 'MSP_SET_MODE_RANGE').length, RANGES.length * 2, 'a save after completion writes again');
 });
 
 test('save: a link to a mode that is itself linked is refused and nothing is sent', () => {

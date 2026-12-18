@@ -14,6 +14,8 @@ TABS.auxiliary.initialize = function (callback) {
     // true when MSP_MODE_RANGES_EXTRA failed its CRC check on every attempt: the stored links are unknown, so Save is refused
     var extraReadFailed = false;
     var extraReadAttempts = 0;
+    // a second Save must not rewrite MODE_RANGES and MODE_RANGES_EXTRA while the first chain is still sending them
+    var saveInFlight = false;
     var EXTRA_READ_ATTEMPTS = 3;
 
     function get_mode_ranges() {
@@ -354,6 +356,9 @@ TABS.auxiliary.initialize = function (callback) {
 
         // UI Hooks
         $('a.save').click(function () {
+            if (saveInFlight) {
+                return;
+            }
             if (extraReadFailed) {
                 GUI.log(i18n.getMessage('auxiliaryLinkedReadFailed'));
                 return;
@@ -383,6 +388,7 @@ TABS.auxiliary.initialize = function (callback) {
             // protect this save chain (through EEPROM_WRITE) from being abandoned if the
             // user switches tabs before the FC responds; cleared once EEPROM_WRITE completes below
             var protectedSaveToken = MSP.beginProtectedSave();
+            saveInFlight = true;
 
             // update internal data structures based on current UI elements
             
@@ -473,6 +479,7 @@ TABS.auxiliary.initialize = function (callback) {
 
             function save_to_eeprom() {
                 MSP.send_message(MSPCodes.MSP_EEPROM_WRITE, false, false, function () {
+                    saveInFlight = false;
                     MSP.endProtectedSave(protectedSaveToken);
                     GUI.log(i18n.getMessage('auxiliaryEepromSaved'));
                 });
