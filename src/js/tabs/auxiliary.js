@@ -362,6 +362,15 @@ TABS.auxiliary.initialize = function (callback) {
                 GUI.log(i18n.getMessage('auxiliaryLinkedReadFailed'));
                 return;
             }
+            // Without MSP_MODE_RANGES_EXTRA the stored links cannot be read, and the 5-byte write keeps
+            // the stored link fields of each slot. A link entry (non-ARM mode, 900/900 range) is hidden
+            // by the render, so a Save would move its link to another slot's mode.
+            if (!linkedModesSupported && MODE_RANGES.some(function (range) {
+                return range.id !== 0 && range.range.start === 900 && range.range.end === 900;
+            })) {
+                GUI.log(i18n.getMessage('auxiliaryLegacyLinksHidden'));
+                return;
+            }
             // a stored link whose target is not in the mode list has no selection; saving would drop it
             var unlistedTarget = false;
             $('.tab-auxiliary .modes .link .linkedTo').each(function () {

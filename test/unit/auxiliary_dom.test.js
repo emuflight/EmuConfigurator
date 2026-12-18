@@ -203,14 +203,40 @@ test('save: a link with no target selected is dropped', () => {
     assert.equal(messages.length, RANGES.length, 'slot count is preserved with padding');
 });
 
-test('save: firmware below 1.55.2 receives the legacy 5-byte form', () => {
-    const w = openTab({ apiVersion: '1.55.0', modeRanges: RANGES, extra: [] });
-    ev(w, `$('a.save').click();`);
-    const messages = sent(w, 'MSP_SET_MODE_RANGE');
-    assert.equal(messages.length, RANGES.length);
-    for (const data of messages) {
-        assert.equal(data.length, 5);
+const RANGES_PLAIN = [
+    { id: 0, auxChannelIndex: 0, range: { start: 1700, end: 2100 } },   // ARM on AUX1
+    { id: 1, auxChannelIndex: 1, range: { start: 1300, end: 1700 } },   // ANGLE on AUX2
+    { id: 2, auxChannelIndex: 2, range: { start: 1300, end: 1700 } },   // HORIZON on AUX3
+    { id: 0, auxChannelIndex: 0, range: { start: 900, end: 900 } },     // unused slot
+];
+
+test('save: firmware below 1.55.2 without linked entries receives the legacy 5-byte form', () => {
+    for (const apiVersion of ['1.54.0', '1.55.0', '1.55.1']) {
+        const w = openTab({ apiVersion, modeRanges: RANGES_PLAIN, extra: [] });
+        ev(w, `$('a.save').click();`);
+        const messages = sent(w, 'MSP_SET_MODE_RANGE');
+        assert.equal(messages.length, RANGES_PLAIN.length, apiVersion);
+        for (const data of messages) {
+            assert.equal(data.length, 5, apiVersion);
+        }
+        assert.equal(sent(w, 'MSP_EEPROM_WRITE').length, 1, apiVersion);
     }
+});
+
+test('save: firmware below 1.55.2 refuses when a linked entry is hidden from the tab', () => {
+    for (const apiVersion of ['1.54.0', '1.55.0', '1.55.1']) {
+        const w = openTab({ apiVersion, modeRanges: RANGES, extra: [] });
+        ev(w, `$('a.save').click();`);
+        assert.equal(sent(w, 'MSP_SET_MODE_RANGE').length, 0, `${apiVersion}: nothing is written`);
+        assert.equal(sent(w, 'MSP_EEPROM_WRITE').length, 0, apiVersion);
+        assert.ok(JSON.parse(ev(w, 'JSON.stringify(logMessages)')).includes('auxiliaryLegacyLinksHidden'), apiVersion);
+    }
+});
+
+test('save: a collapsed unused ARM-id slot is not mistaken for a hidden link', () => {
+    const w = openTab({ apiVersion: '1.54.0', modeRanges: RANGES_PLAIN, extra: [] });
+    ev(w, `$('a.save').click();`);
+    assert.equal(sent(w, 'MSP_SET_MODE_RANGE').length, RANGES_PLAIN.length);
 });
 
 test('render: firmware 1.55.1 lacks MSP_MODE_RANGES_EXTRA, so Add Link is hidden and logic is OR only', () => {
