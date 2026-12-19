@@ -39,6 +39,9 @@ function MspHelper () {
     self.SIGNATURE_LENGTH = 32;
 }
 
+// First MSP API with the USB type and the ExpressLRS UID in MSP_RX_CONFIG.
+MspHelper.ELRS_UID_MSP_API = '1.55.3';
+
 MspHelper.prototype.process_data = function(dataHandler) {
     var self = this;
 
@@ -801,6 +804,13 @@ MspHelper.prototype.process_data = function(dataHandler) {
                     RX_CONFIG.sbus_baud_fast = data.readU8();
                 }
                 //end MSP 1.51
+                if (semver.gte(CONFIG.apiVersion, MspHelper.ELRS_UID_MSP_API)) {
+                    RX_CONFIG.usbDeviceType = data.readU8();
+                    RX_CONFIG.elrsUid = [];
+                    for (var elrsReadIdx = 0; elrsReadIdx < 6; elrsReadIdx++) {
+                        RX_CONFIG.elrsUid.push(data.readU8());
+                    }
+                }
                 break;
 
             case MSPCodes.MSP_FAILSAFE_CONFIG:
@@ -1629,6 +1639,13 @@ MspHelper.prototype.crunch = function(code) {
                 buffer.push8(RX_CONFIG.sbus_baud_fast);
             }
             //end MSP 1.51
+            if (semver.gte(CONFIG.apiVersion, MspHelper.ELRS_UID_MSP_API)) {
+                // The firmware reads the USB type before the UID, so send the value it reported.
+                buffer.push8(RX_CONFIG.usbDeviceType);
+                for (var elrsIdx = 0; elrsIdx < 6; elrsIdx++) {
+                    buffer.push8(RX_CONFIG.elrsUid[elrsIdx]);
+                }
+            }
             break;
 
         case MSPCodes.MSP_SET_FAILSAFE_CONFIG:

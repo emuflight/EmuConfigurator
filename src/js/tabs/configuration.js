@@ -1,7 +1,60 @@
 'use strict';
 
 TABS.configuration = {
-    DSHOT_PROTOCOL_MIN_VALUE: 5
+    DSHOT_PROTOCOL_MIN_VALUE: 5,
+    SPI_RX_EXPRESSLRS: 15
+};
+
+// The 6-byte UID is the first 6 bytes of the MD5 of the build flag the ExpressLRS tools use.
+TABS.configuration.elrsUidFromPhrase = function (phrase) {
+    var digest = require('crypto').createHash('md5').update('-DMY_BINDING_PHRASE="' + phrase + '"').digest();
+    return Array.from(digest.subarray(0, 6));
+};
+
+// A blank phrase keeps the UID loaded from the firmware.
+TABS.configuration.elrsUidForPhrase = function (phrase, loadedUid) {
+    return phrase === '' ? loadedUid.slice() : TABS.configuration.elrsUidFromPhrase(phrase);
+};
+
+// Index in this list is the firmware rx_spi_protocol value.
+TABS.configuration.spiRxTypes = function (apiVersion) {
+    var spiRxTypes = [
+        'NRF24_V202_250K',
+        'NRF24_V202_1M',
+        'NRF24_SYMA_X',
+        'NRF24_SYMA_X5C',
+        'NRF24_CX10',
+        'CX10A',
+        'NRF24_H8_3D',
+        'NRF24_INAV',
+        'FRSKY_D'
+    ];
+
+    spiRxTypes.push(
+        'FRSKY_X',
+        'A7105_FLYSKY',
+        'A7105_FLYSKY_2A',
+        'NRF24_KN'
+    );
+
+    if (semver.gte(apiVersion, "1.44.0")) {
+        spiRxTypes.push(
+            'SFHSS'
+        );
+    }
+
+    if (semver.gte(apiVersion, "1.51.0")) {
+        spiRxTypes.push(
+            'REDPINE'
+        );
+    }
+
+    if (semver.gte(apiVersion, MspHelper.ELRS_UID_MSP_API)) {
+        spiRxTypes.push(
+            'EXPRESSLRS'
+        );
+    }
+    return spiRxTypes;
 };
 
 TABS.configuration.initialize = function (callback, scrollPosition) {
@@ -443,48 +496,38 @@ TABS.configuration.initialize = function (callback, scrollPosition) {
         }
         //end MSP 1.51
 
-        var spiRxTypes = [
-            'NRF24_V202_250K',
-            'NRF24_V202_1M',
-            'NRF24_SYMA_X',
-            'NRF24_SYMA_X5C',
-            'NRF24_CX10',
-            'CX10A',
-            'NRF24_H8_3D',
-            'NRF24_INAV',
-            'FRSKY_D'
-        ];
-
-        spiRxTypes.push(
-            'FRSKY_X',
-            'A7105_FLYSKY',
-            'A7105_FLYSKY_2A',
-            'NRF24_KN'
-        );
-
-        if (semver.gte(CONFIG.apiVersion, "1.44.0")) {
-            spiRxTypes.push(
-                'SFHSS'
-            );
-        }
-
-        if (semver.gte(CONFIG.apiVersion, "1.51.0")) {
-            spiRxTypes.push(
-                'REDPINE'
-            );
-        }
+        var spiRxTypes = TABS.configuration.spiRxTypes(CONFIG.apiVersion);
 
         var spiRx_e = $('select.spiRx');
         for (var i = 0; i < spiRxTypes.length; i++) {
             spiRx_e.append('<option value="' + i + '">' + spiRxTypes[i] + '</option>');
         }
 
+        var elrsUidSupported = semver.gte(CONFIG.apiVersion, MspHelper.ELRS_UID_MSP_API);
+
+        function updateElrsBox() {
+            if (elrsUidSupported && RX_CONFIG.rxSpiProtocol === TABS.configuration.SPI_RX_EXPRESSLRS) {
+                $('div.elrsBindBox').show();
+            } else {
+                $('div.elrsBindBox').hide();
+            }
+        }
+
         spiRx_e.change(function () {
             RX_CONFIG.rxSpiProtocol = parseInt($(this).val());
+            updateElrsBox();
+        });
+
+        var loadedElrsUid = RX_CONFIG.elrsUid.slice();
+        $('span.elrsUid').text(loadedElrsUid.join(','));
+        $('input.elrsBindingPhrase').on('input', function () {
+            RX_CONFIG.elrsUid = TABS.configuration.elrsUidForPhrase($(this).val(), loadedElrsUid);
+            $('span.elrsUid').text(RX_CONFIG.elrsUid.join(','));
         });
 
         // select current serial RX type
         spiRx_e.val(RX_CONFIG.rxSpiProtocol);
+        updateElrsBox();
 
         // for some odd reason chrome 38+ changes scroll according to the touched select element
         // i am guessing this is a bug, since this wasn't happening on 37
