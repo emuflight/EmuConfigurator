@@ -330,7 +330,12 @@ TABS.receiver.initialize = function (callback) {
 
         // MSP 1.51
         // no existing logic for filter types. it was hard-coded into HTML.
-        if (semver.gte(CONFIG.apiVersion, "1.51.0")) {
+        if (FC.lowpassTypesPtOnly()) {
+            var inputTypeSelect = $('[name="rcSmoothingInputType-select"]').empty();
+            FC.lowpassTypeNames(CONFIG.flightControllerVersion).forEach(function (name, value) {
+                inputTypeSelect.append(`<option value="${value}">${name}</option>`);
+            });
+        } else if (semver.gte(CONFIG.apiVersion, "1.51.0")) {
             $('[name="rcSmoothingInputType-select"]').append(`<option value="2">PT2</option>`);
             $('[name="rcSmoothingInputType-select"]').append(`<option value="3">PT3</option>`);
             $('[name="rcSmoothingInputType-select"]').append(`<option value="4">PT4</option>`);

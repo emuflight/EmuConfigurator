@@ -1729,9 +1729,9 @@ TABS.pid_tuning.initialize = function(callback) {
                     }
                 }
                 $('input[id="gyroLowpassEnabled"]').prop('checked', presetJson[presetSelected]['gyro_lowpass_enabled'] !== "OFF").change();
-                $('.pid_filter select[name="gyroLowpassType"]').val(presetJson[presetSelected]['gyro_lowpass_type']);
+                $('.pid_filter select[name="gyroLowpassType"]').val(FC.presetLowpassType(presetJson[presetSelected]['gyro_lowpass_type']));
                 $('input[id="gyroLowpass2Enabled"]').prop('checked', presetJson[presetSelected]['gyro_lowpass2_enabled'] !== "OFF").change();
-                $('.pid_filter select[name="gyroLowpass2Type"]').val(presetJson[presetSelected]['gyro_lowpass2_type']);
+                $('.pid_filter select[name="gyroLowpass2Type"]').val(FC.presetLowpassType(presetJson[presetSelected]['gyro_lowpass2_type']));
                 if (semver.gte(CONFIG.apiVersion, "1.44.0")) {
                     $('.pid_filter input[name="gyroLowpassFrequencyRoll"]').val(presetJson[presetSelected]['gyro_lowpass_hz_roll']);
                     $('.pid_filter input[name="gyroLowpassFrequencyPitch"]').val(presetJson[presetSelected]['gyro_lowpass_hz_pitch']);
@@ -1764,7 +1764,7 @@ TABS.pid_tuning.initialize = function(callback) {
                 $('.pid_filter input[name="gyroNotch2Cutoff"]').val(presetJson[presetSelected]['gyro_notch2_cutoff']);
 
                 $('input[id="dtermLowpassEnabled"]').prop('checked', presetJson[presetSelected]['dterm_lowpass_enabled'] !== "OFF").change();
-                $('.pid_filter select[name="dtermLowpassType"]').val(presetJson[presetSelected]['dterm_lowpass_type']);
+                $('.pid_filter select[name="dtermLowpassType"]').val(FC.presetLowpassType(presetJson[presetSelected]['dterm_lowpass_type']));
                 $('input[id="dtermLowpass2Enabled"]').prop('checked', presetJson[presetSelected]['dterm_lowpass2_enabled'] !== "OFF").change();
 
                 if (semver.gte(CONFIG.apiVersion, "1.44.0")) {
@@ -2051,7 +2051,7 @@ TABS.pid_tuning.initialize = function(callback) {
                         $('select[name="dtermLowpass2Type"]').val('0');  //default
                     } else {
                         // preset exists, so use it.
-                        $('select[name="dtermLowpass2Type"]').val(presetJson[presetSelected]['dterm_lowpass2_type']);
+                        $('select[name="dtermLowpass2Type"]').val(FC.presetLowpassType(presetJson[presetSelected]['dterm_lowpass2_type']));
                     }
 
                     //Dynamic Gyro Notch Q
@@ -2232,19 +2232,7 @@ TABS.pid_tuning.initialize = function(callback) {
 
         // DTerm filter options
         function loadFilterTypeValues() {
-            var filterTypeValues = [];
-            filterTypeValues.push("PT1");
-            // fw >= 0.5.0: index 1 CLI string renamed BIQUAD -> SVF (SVF backport, EF PR #1245)
-            filterTypeValues.push(semver.gte(CONFIG.flightControllerVersion, "0.5.0") ? "SVF" : "BIQUAD");
-            if (semver.lte(CONFIG.apiVersion, "1.41.0")) {
-                filterTypeValues.push("KALMAN");
-            }
-            if (semver.gte(CONFIG.apiVersion, "1.51.0")) {
-                filterTypeValues.push("PT2");
-                filterTypeValues.push("PT3");
-                filterTypeValues.push("PT4");
-            }
-            return filterTypeValues;
+            return FC.lowpassTypeNames(CONFIG.flightControllerVersion);
         }
 
         function populateFilterTypeSelector(name, selectDtermValues) {

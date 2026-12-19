@@ -625,6 +625,38 @@ var FC = {
         BIQUAD: 1,
     },
 
+    // First MSP API where the low-pass type fields hold 0 = PT1, 1 = PT2, 2 = PT3 only.
+    LOWPASS_PT_ONLY_API: "1.55.4",
+
+    lowpassTypesPtOnly: function () {
+        return semver.gte(CONFIG.apiVersion, FC.LOWPASS_PT_ONLY_API);
+    },
+
+    // Option labels, indexed by the value written to the firmware.
+    lowpassTypeNames: function (flightControllerVersion) {
+        if (FC.lowpassTypesPtOnly()) {
+            return ["PT1", "PT2", "PT3"];
+        }
+        var names = ["PT1", semver.gte(flightControllerVersion, "0.5.0") ? "SVF" : "BIQUAD"];
+        if (semver.lte(CONFIG.apiVersion, "1.41.0")) {
+            names.push("KALMAN");
+        }
+        if (semver.gte(CONFIG.apiVersion, "1.51.0")) {
+            names.push("PT2", "PT3", "PT4");
+        }
+        return names;
+    },
+
+    // Presets store the old numbering (0 PT1, 1 BIQUAD/SVF, 2 PT2, 3 PT3, 4 PT4).
+    // The PT-only firmware has no SVF or PT4, so they map to PT2 and PT3.
+    presetLowpassType: function (value) {
+        var type = parseInt(value, 10);
+        if (!FC.lowpassTypesPtOnly() || isNaN(type)) {
+            return value;
+        }
+        return [0, 1, 1, 2, 2][Math.min(Math.max(type, 0), 4)];
+    },
+
     getFilterDefaults: function() {
         var versionFilterDefaults = DEFAULT;
 
