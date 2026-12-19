@@ -502,6 +502,8 @@ var FC = {
             rxSpiProtocol:              0,
             rxSpiId:                    0,
             rxSpiRfChannelCount:        0,
+            usbDeviceType:              0,
+            elrsUid:                    [0, 0, 0, 0, 0, 0],
             fpvCamAngleDegrees:         0,
             rcSmoothingType:            0,
             rcSmoothingInputCutoff:     0,
