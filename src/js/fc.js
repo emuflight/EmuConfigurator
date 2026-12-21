@@ -545,7 +545,8 @@ var FC = {
         };
 
         DEFAULT = {
-            gyro_lowpass_hz:                100,
+            gyro_lowpass_hz:                115,
+            gyro_lowpass_hz_yaw:            105,
             gyro_lowpass_dyn_min_hz:        150,
             gyro_lowpass_dyn_max_hz:        450,
             gyro_lowpass_type:              FC.FILTER_TYPE_FLAGS.PT1,
@@ -555,12 +556,12 @@ var FC = {
             gyro_notch_hz:                  400,
             gyro_notch2_cutoff:             100,
             gyro_notch2_hz:                 200,
-            dterm_lowpass_hz:               100,
+            dterm_lowpass_hz:               90,
             dterm_lowpass_dyn_min_hz:       150,
             dterm_lowpass_dyn_max_hz:       250,
             dterm_lowpass_type:             FC.FILTER_TYPE_FLAGS.PT1,
-            dterm_lowpass2_hz:              150,
-            dterm_lowpass2_type:            FC.FILTER_TYPE_FLAGS.BIQUAD,
+            dterm_lowpass2_hz:              200,
+            dterm_lowpass2_type:            FC.FILTER_TYPE_FLAGS.PT1,
             dterm_notch_cutoff:             160,
             dterm_notch_hz:                 260,
             yaw_lowpass_hz:                 100,
@@ -645,6 +646,14 @@ var FC = {
             names.push("PT2", "PT3", "PT4");
         }
         return names;
+    },
+
+    // Replaces the options of a jQuery <select> with the low-pass type names; the option value is the index.
+    fillLowpassTypeSelect: function ($select, flightControllerVersion) {
+        $select.empty();
+        FC.lowpassTypeNames(flightControllerVersion).forEach(function (name, value) {
+            $select.append('<option value="' + value + '">' + name + '</option>');
+        });
     },
 
     // Presets store the old numbering (0 PT1, 1 BIQUAD/SVF, 2 PT2, 3 PT3, 4 PT4).

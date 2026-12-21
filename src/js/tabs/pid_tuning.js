@@ -866,7 +866,7 @@ TABS.pid_tuning.initialize = function(callback) {
             var cutoff = FILTER_CONFIG.gyro_lowpass_hz > 0 ? FILTER_CONFIG.gyro_lowpass_hz : FILTER_DEFAULT.gyro_lowpass_hz;
             var cutoffRoll = FILTER_CONFIG.gyro_lowpass_hz_roll > 0 ? FILTER_CONFIG.gyro_lowpass_hz_roll : FILTER_DEFAULT.gyro_lowpass_hz;
             var cutoffPitch = FILTER_CONFIG.gyro_lowpass_hz_pitch > 0 ? FILTER_CONFIG.gyro_lowpass_hz_pitch : FILTER_DEFAULT.gyro_lowpass_hz;
-            var cutoffYaw = FILTER_CONFIG.gyro_lowpass_hz_yaw > 0 ? FILTER_CONFIG.gyro_lowpass_hz_yaw : FILTER_DEFAULT.gyro_lowpass_hz;
+            var cutoffYaw = FILTER_CONFIG.gyro_lowpass_hz_yaw > 0 ? FILTER_CONFIG.gyro_lowpass_hz_yaw : FILTER_DEFAULT.gyro_lowpass_hz_yaw;
 
             var type = (FILTER_CONFIG.gyro_lowpass_hz > 0 || FILTER_CONFIG.gyro_lowpass_hz_roll > 0) ? FILTER_CONFIG.gyro_lowpass_type : FILTER_DEFAULT.gyro_lowpass_type;
 
@@ -2231,23 +2231,10 @@ TABS.pid_tuning.initialize = function(callback) {
         });
 
         // DTerm filter options
-        function loadFilterTypeValues() {
-            return FC.lowpassTypeNames(CONFIG.flightControllerVersion);
-        }
-
-        function populateFilterTypeSelector(name, selectDtermValues) {
-            var dtermFilterSelect = $('select[name="' + name + '"]');
-            selectDtermValues.forEach(function(value, key) {
-                dtermFilterSelect.append('<option value="' + key + '">' + value + '</option>');
-            });
-        }
-
-        populateFilterTypeSelector('gyroLowpassType', loadFilterTypeValues());
-        populateFilterTypeSelector('gyroLowpassDynType', loadFilterTypeValues());
-        populateFilterTypeSelector('gyroLowpass2Type', loadFilterTypeValues());
-        populateFilterTypeSelector('dtermLowpassType', loadFilterTypeValues());
-        populateFilterTypeSelector('dtermLowpass2Type', loadFilterTypeValues());
-        //populateFilterTypeSelector('dtermLowpassDynType', loadFilterTypeValues());
+        ['gyroLowpassType', 'gyroLowpassDynType', 'gyroLowpass2Type', 'dtermLowpassType', 'dtermLowpass2Type'].forEach(function (name) {
+            FC.fillLowpassTypeSelect($('select[name="' + name + '"]'), CONFIG.flightControllerVersion);
+        });
+        //populate dtermLowpassDynType here if it is ever used
 
         // MSP 1.51
         // MotorMixer Implementation
