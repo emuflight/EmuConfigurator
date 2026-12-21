@@ -24,7 +24,8 @@ function open(apiVersion, flightControllerVersion) {
     new vm.Script(`var CONFIG = { apiVersion: ${JSON.stringify(apiVersion)}, flightControllerVersion: ${JSON.stringify(flightControllerVersion)} };`).runInContext(context);
     const options = (name) => JSON.parse(new vm.Script(`JSON.stringify($('select[name="${name}"]').children().map(function () { return [[this.value, this.textContent]]; }).get())`).runInContext(context));
     const fill = (name) => new vm.Script(`FC.fillLowpassTypeSelect($('select[name="${name}"]'), CONFIG.flightControllerVersion)`).runInContext(context);
-    return { options, fill, run: (code) => new vm.Script(code).runInContext(context) };
+    const run = (code) => new vm.Script(code).runInContext(context);
+    return { options, fill, run };
 }
 
 test('API 1.55.4 select holds PT1, PT2, PT3 with values 0, 1, 2 and drops stale options', () => {
