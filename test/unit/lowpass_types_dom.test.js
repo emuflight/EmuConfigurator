@@ -25,7 +25,7 @@ function open(apiVersion, flightControllerVersion) {
     const options = (name) => JSON.parse(new vm.Script(`JSON.stringify($('select[name="${name}"]').children().map(function () { return [[this.value, this.textContent]]; }).get())`).runInContext(context));
     const fill = (name) => new vm.Script(`FC.fillLowpassTypeSelect($('select[name="${name}"]'), CONFIG.flightControllerVersion)`).runInContext(context);
     const run = (code) => new vm.Script(code).runInContext(context);
-    return { options, fill, run };
+    return { options: options, fill: fill, run: run };
 }
 
 test('API 1.55.4 select holds PT1, PT2, PT3 with values 0, 1, 2 and drops stale options', () => {
