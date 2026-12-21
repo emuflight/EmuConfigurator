@@ -545,7 +545,8 @@ var FC = {
         };
 
         DEFAULT = {
-            gyro_lowpass_hz:                100,
+            gyro_lowpass_hz:                115,
+            gyro_lowpass_hz_yaw:            105,
             gyro_lowpass_dyn_min_hz:        150,
             gyro_lowpass_dyn_max_hz:        450,
             gyro_lowpass_type:              FC.FILTER_TYPE_FLAGS.PT1,
@@ -555,12 +556,12 @@ var FC = {
             gyro_notch_hz:                  400,
             gyro_notch2_cutoff:             100,
             gyro_notch2_hz:                 200,
-            dterm_lowpass_hz:               100,
+            dterm_lowpass_hz:               90,
             dterm_lowpass_dyn_min_hz:       150,
             dterm_lowpass_dyn_max_hz:       250,
             dterm_lowpass_type:             FC.FILTER_TYPE_FLAGS.PT1,
-            dterm_lowpass2_hz:              150,
-            dterm_lowpass2_type:            FC.FILTER_TYPE_FLAGS.BIQUAD,
+            dterm_lowpass2_hz:              200,
+            dterm_lowpass2_type:            FC.FILTER_TYPE_FLAGS.PT1,
             dterm_notch_cutoff:             160,
             dterm_notch_hz:                 260,
             yaw_lowpass_hz:                 100,
@@ -623,6 +624,46 @@ var FC = {
     FILTER_TYPE_FLAGS: {
         PT1: 0,
         BIQUAD: 1,
+    },
+
+    // First MSP API where the low-pass type fields hold 0 = PT1, 1 = PT2, 2 = PT3 only.
+    LOWPASS_PT_ONLY_API: "1.55.4",
+
+    lowpassTypesPtOnly: function () {
+        return semver.gte(CONFIG.apiVersion, FC.LOWPASS_PT_ONLY_API);
+    },
+
+    // Option labels, indexed by the value written to the firmware.
+    lowpassTypeNames: function (flightControllerVersion) {
+        if (FC.lowpassTypesPtOnly()) {
+            return ["PT1", "PT2", "PT3"];
+        }
+        var names = ["PT1", semver.gte(flightControllerVersion, "0.5.0") ? "SVF" : "BIQUAD"];
+        if (semver.lte(CONFIG.apiVersion, "1.41.0")) {
+            names.push("KALMAN");
+        }
+        if (semver.gte(CONFIG.apiVersion, "1.51.0")) {
+            names.push("PT2", "PT3", "PT4");
+        }
+        return names;
+    },
+
+    // Replaces the options of a jQuery <select> with the low-pass type names; the option value is the index.
+    fillLowpassTypeSelect: function ($select, flightControllerVersion) {
+        $select.empty();
+        FC.lowpassTypeNames(flightControllerVersion).forEach(function (name, value) {
+            $select.append('<option value="' + value + '">' + name + '</option>');
+        });
+    },
+
+    // Presets store the old numbering (0 PT1, 1 BIQUAD/SVF, 2 PT2, 3 PT3, 4 PT4).
+    // The PT-only firmware has no SVF or PT4, so they map to PT2 and PT3.
+    presetLowpassType: function (value) {
+        var type = parseInt(value, 10);
+        if (!FC.lowpassTypesPtOnly() || isNaN(type)) {
+            return value;
+        }
+        return [0, 1, 1, 2, 2][Math.min(Math.max(type, 0), 4)];
     },
 
     getFilterDefaults: function() {
