@@ -633,6 +633,9 @@ var FC = {
         return semver.gte(CONFIG.apiVersion, FC.LOWPASS_PT_ONLY_API);
     },
 
+    // First MSP API where VTX band 6 (LowRace) exists in the firmware band table.
+    VTX_BAND_LOWRACE_API: "1.55.5",
+
     // Option labels, indexed by the value written to the firmware.
     lowpassTypeNames: function (flightControllerVersion) {
         if (FC.lowpassTypesPtOnly()) {

@@ -2,7 +2,7 @@
 TABS.vtx = {
     supported: false,
     MAX_POWERLEVEL_VALUES: 8,
-    MAX_BAND_VALUES: 5,
+    MAX_BAND_VALUES: 6,
     MAX_BAND_CHANNELS_VALUES: 8,
     updating: true,
 };
@@ -14,6 +14,7 @@ const vtxTable = [
     [ 5705, 5685, 5665, 5645, 5885, 5905, 5925, 5945 ], // Boscam E
     [ 5740, 5760, 5780, 5800, 5820, 5840, 5860, 5880 ], // FatShark
     [ 5658, 5695, 5732, 5769, 5806, 5843, 5880, 5917 ], // RaceBand
+    [ 5362, 5399, 5436, 5473, 5510, 5547, 5584, 5621 ], // LowRace
 ];
 
 function lookupTableBandChan(band,chan) {
@@ -28,6 +29,11 @@ function lookupTableFreq(freq) {
             }
         }
     }
+};
+
+// Older firmware has bands 1 to 5 only; a band it does not know gives a wrong frequency.
+TABS.vtx.bandCount = function() {
+    return semver.gte(CONFIG.apiVersion, FC.VTX_BAND_LOWRACE_API) ? TABS.vtx.MAX_BAND_VALUES : TABS.vtx.MAX_BAND_VALUES - 1;
 };
 
 TABS.vtx.getVtxTypeString = function() {
@@ -98,6 +104,7 @@ TABS.vtx.initialize = function(callback) {
         $(".vtx_not_supported").toggle(!vtxSupported);
 
         // assign fields from EEPROM
+        $('#vtxTable tr.vtx_band6').toggle(TABS.vtx.bandCount() >= 6);
         $("#vtx_frequency").val(VTX_CONFIG.vtx_frequency);
         $("#vtx_band").val(VTX_CONFIG.vtx_band);
         $("#vtx_channel").val(VTX_CONFIG.vtx_channel);
@@ -196,7 +203,7 @@ TABS.vtx.initialize = function(callback) {
         //console.log('enter populateBandSelect()');
         const selectBand = $(".field #vtx_band");
         //selectBand.append(new Option(i18n.getMessage('vtxBand_0'), 0));  //user
-        for (let i = 1; i <= TABS.vtx.MAX_BAND_VALUES; i++) {
+        for (let i = 1; i <= TABS.vtx.bandCount(); i++) {
             selectBand.append(new Option(i18n.getMessage('vtxBand_X', {
                 bandName: i
             }), i));
