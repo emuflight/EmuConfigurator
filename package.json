@@ -34,21 +34,6 @@
     "type": "git",
     "url": "github.com/emuflight/EmuConfigurator"
   },
-  "webview": {
-    "partitions": [
-      {
-        "name": "map",
-        "accessible_resources": [
-          "tabs/map.html",
-          "js/tabs/map.js",
-          "/js/libraries/openlayers/ol.css",
-          "/js/libraries/openlayers/ol.js",
-          "/images/icons/cf_icon_position.png",
-          "/images/icons/cf_icon_position_nofix.png"
-        ]
-      }
-    ]
-  },
   "author": "The Emuflight open source project.",
   "license": "GPL-3.0",
   "dependencies": {
