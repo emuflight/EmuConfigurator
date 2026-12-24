@@ -14,6 +14,9 @@ const SRC = fs.readFileSync(path.join(ROOT, 'src/js/tabs/pid_tuning.js'), 'utf8'
 function block(startMarker) {
     const start = SRC.indexOf(startMarker);
     assert.ok(start >= 0, startMarker + ' not found');
+    // a registration that shares its line with a condition would be extracted without it
+    const lineStart = SRC.lastIndexOf('\n', start) + 1;
+    assert.equal(SRC.slice(lineStart, start).trim(), '', startMarker + ' shares its line with other code');
     let depth = 0;
     for (let i = SRC.indexOf('{', start); i < SRC.length; i++) {
         if (SRC[i] === '{') { depth++; }
@@ -64,4 +67,5 @@ test('normal mode copies to the typed filter only', () => {
     t.type('gyroLowpass', 130);
     assert.deepEqual(t.axes('dtermLowpass2'), ['100', '100', '100']);
     assert.deepEqual(t.axes('gyroLowpass2'), ['100', '100', '100']);
+    assert.deepEqual(t.axes('dtermLowpass'), ['100', '100', '100']);
 });
