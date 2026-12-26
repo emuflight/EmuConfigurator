@@ -62,10 +62,24 @@ for (const f of FILTERS) {
     });
 }
 
-test('normal mode copies to the typed filter only', () => {
+for (const typed of FILTERS) {
+    test(typed + ': a normal mode edit leaves the other three filters unchanged', () => {
+        const t = open(false);
+        t.type(typed, 130);
+        for (const other of FILTERS.filter((f) => f !== typed)) {
+            assert.deepEqual(t.axes(other), ['100', '100', '100'], other);
+        }
+    });
+}
+
+test('normal mode clamps below the field minimum before copying', () => {
     const t = open(false);
-    t.type('gyroLowpass', 130);
-    assert.deepEqual(t.axes('dtermLowpass2'), ['100', '100', '100']);
-    assert.deepEqual(t.axes('gyroLowpass2'), ['100', '100', '100']);
-    assert.deepEqual(t.axes('dtermLowpass'), ['100', '100', '100']);
+    t.type('gyroLowpass', -5);
+    assert.deepEqual(t.axes('gyroLowpass').slice(1), ['0', '0']);
+});
+
+test('normal mode leaves Pitch and Yaw alone for a fractional value', () => {
+    const t = open(false);
+    t.type('gyroLowpass', 130.5);
+    assert.deepEqual(t.axes('gyroLowpass').slice(1), ['100', '100']);
 });
