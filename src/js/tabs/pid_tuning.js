@@ -868,7 +868,8 @@ TABS.pid_tuning.initialize = function(callback) {
             var cutoffPitch = FILTER_CONFIG.gyro_lowpass_hz_pitch > 0 ? FILTER_CONFIG.gyro_lowpass_hz_pitch : FILTER_DEFAULT.gyro_lowpass_hz;
             var cutoffYaw = FILTER_CONFIG.gyro_lowpass_hz_yaw > 0 ? FILTER_CONFIG.gyro_lowpass_hz_yaw : FILTER_DEFAULT.gyro_lowpass_hz_yaw;
 
-            var type = (FILTER_CONFIG.gyro_lowpass_hz > 0 || FILTER_CONFIG.gyro_lowpass_hz_roll > 0) ? FILTER_CONFIG.gyro_lowpass_type : FILTER_DEFAULT.gyro_lowpass_type;
+            var type = TABS.pid_tuning.lowpassTypeToShow(FILTER_CONFIG.gyro_lowpass_type, FILTER_DEFAULT.gyro_lowpass_type, checked,
+                [FILTER_CONFIG.gyro_lowpass_hz, FILTER_CONFIG.gyro_lowpass_hz_roll, FILTER_CONFIG.gyro_lowpass_hz_pitch, FILTER_CONFIG.gyro_lowpass_hz_yaw]);
 
             if(!isExpertModeEnabled() && (semver.gte(CONFIG.apiVersion, "1.45.0"))) {
                 $('.pid_filter input[name="gyroLowpassFrequency"]').val((checked) ? cutoffRoll : 0).attr('disabled', !checked);
@@ -890,7 +891,8 @@ TABS.pid_tuning.initialize = function(callback) {
             var cutoffRoll = FILTER_CONFIG.gyro_lowpass2_hz_roll > 0 ? FILTER_CONFIG.gyro_lowpass2_hz_roll : FILTER_DEFAULT.gyro_lowpass2_hz;
             var cutoffPitch = FILTER_CONFIG.gyro_lowpass2_hz_pitch > 0 ? FILTER_CONFIG.gyro_lowpass2_hz_pitch : FILTER_DEFAULT.gyro_lowpass2_hz;
             var cutoffYaw = FILTER_CONFIG.gyro_lowpass2_hz_yaw > 0 ? FILTER_CONFIG.gyro_lowpass2_hz_yaw : FILTER_DEFAULT.gyro_lowpass2_hz;
-            var type = (FILTER_CONFIG.gyro_lowpass2_hz > 0 || FILTER_CONFIG.gyro_lowpass2_hz_roll > 0) ? FILTER_CONFIG.gyro_lowpass2_type : FILTER_DEFAULT.gyro_lowpass2_type;
+            var type = TABS.pid_tuning.lowpassTypeToShow(FILTER_CONFIG.gyro_lowpass2_type, FILTER_DEFAULT.gyro_lowpass2_type, checked,
+                [FILTER_CONFIG.gyro_lowpass2_hz, FILTER_CONFIG.gyro_lowpass2_hz_roll, FILTER_CONFIG.gyro_lowpass2_hz_pitch, FILTER_CONFIG.gyro_lowpass2_hz_yaw]);
 
             if(!isExpertModeEnabled() &&  (semver.gte(CONFIG.apiVersion, "1.45.0"))) {
                 $('.pid_filter input[name="gyroLowpass2Frequency"]').val(checked ? cutoffRoll : 0).attr('disabled', !checked);
@@ -910,7 +912,8 @@ TABS.pid_tuning.initialize = function(callback) {
             var cutoffRoll = FILTER_CONFIG.dterm_lowpass_hz_roll > 0 ? FILTER_CONFIG.dterm_lowpass_hz_roll : FILTER_DEFAULT.dterm_lowpass_hz;
             var cutoffPitch = FILTER_CONFIG.dterm_lowpass_hz_pitch > 0 ? FILTER_CONFIG.dterm_lowpass_hz_pitch : FILTER_DEFAULT.dterm_lowpass_hz;
             var cutoffYaw = FILTER_CONFIG.dterm_lowpass_hz_yaw > 0 ? FILTER_CONFIG.dterm_lowpass_hz_yaw : FILTER_DEFAULT.dterm_lowpass_hz;
-            var type = (FILTER_CONFIG.dterm_lowpass_hz > 0 || FILTER_CONFIG.dterm_lowpass_hz_roll > 0) ? FILTER_CONFIG.dterm_lowpass_type : FILTER_DEFAULT.dterm_lowpass_type;
+            var type = TABS.pid_tuning.lowpassTypeToShow(FILTER_CONFIG.dterm_lowpass_type, FILTER_DEFAULT.dterm_lowpass_type, checked,
+                [FILTER_CONFIG.dterm_lowpass_hz, FILTER_CONFIG.dterm_lowpass_hz_roll, FILTER_CONFIG.dterm_lowpass_hz_pitch, FILTER_CONFIG.dterm_lowpass_hz_yaw]);
 
             if(!isExpertModeEnabled() &&  (semver.gte(CONFIG.apiVersion, "1.45.0"))) {
                 $('.pid_filter input[name="dtermLowpassFrequency"]').val((checked) ? cutoffRoll : 0).attr('disabled', !checked);
@@ -944,7 +947,8 @@ TABS.pid_tuning.initialize = function(callback) {
 
             //MSP 1.51
             if (semver.gte(CONFIG.apiVersion, "1.51.0")) {
-                var type = (FILTER_CONFIG.dterm_lowpass2_hz > 0 || FILTER_CONFIG.dterm_lowpass2_hz_roll > 0) ? FILTER_CONFIG.dterm_lowpass2_type : FILTER_DEFAULT.dterm_lowpass2_type;
+                var type = TABS.pid_tuning.lowpassTypeToShow(FILTER_CONFIG.dterm_lowpass2_type, FILTER_DEFAULT.dterm_lowpass2_type, checked,
+                [FILTER_CONFIG.dterm_lowpass2_hz, FILTER_CONFIG.dterm_lowpass2_hz_roll, FILTER_CONFIG.dterm_lowpass2_hz_pitch, FILTER_CONFIG.dterm_lowpass2_hz_yaw]);
                 $('.pid_filter select[name="dtermLowpass2Type"]').val(type).attr('disabled', !checked);
             }
             //end MSP 1.51
@@ -2655,6 +2659,15 @@ TABS.pid_tuning.initialize = function(callback) {
         GUI.content_ready(callback);
     }
 }; //end TABS.pid_tuning.initialize = function
+
+// A disabled filter keeps the type the flight controller reported. The default applies only when the
+// pilot enables a filter that was off on load (all cutoffs 0).
+TABS.pid_tuning.lowpassTypeToShow = function(reportedType, defaultType, checked, cutoffs) {
+    if (!checked) {
+        return reportedType;
+    }
+    return cutoffs.some(function(hz) { return hz > 0; }) ? reportedType : defaultType;
+};
 
 TABS.pid_tuning.getReceiverData = function() {
     MSP.send_message(MSPCodes.MSP_RC, false, false);
