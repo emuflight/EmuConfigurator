@@ -705,7 +705,10 @@ OSD.loadDisplayFields = function() {
             default_position: -29,
             draw_order: 20,
             positionable: true,
-            preview: FONT.symbol(SYM.BATTERY) + '16.8' + FONT.symbol(SYM.VOLT)
+            preview: function () {
+                var voltage = semver.gte(CONFIG.apiVersion, API_VERSION_VBAT_HUNDREDTHS) ? '16.80' : '16.8';
+                return FONT.symbol(SYM.BATTERY) + voltage + FONT.symbol(SYM.VOLT);
+            }
         },
         RSSI_VALUE: {
             name: 'RSSI_VALUE',
