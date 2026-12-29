@@ -221,9 +221,12 @@ TABS.power.initialize = function (callback) {
         var element = template.clone();
         destination.append(element);
 
-        $('input[name="mincellvoltage"]').val(BATTERY_CONFIG.vbatmincellvoltage.toFixed(1));
-        $('input[name="maxcellvoltage"]').val(BATTERY_CONFIG.vbatmaxcellvoltage.toFixed(1));
-        $('input[name="warningcellvoltage"]').val(BATTERY_CONFIG.vbatwarningcellvoltage.toFixed(1));
+        var cellVoltageDecimals = semver.gte(CONFIG.apiVersion, API_VERSION_VBAT_HUNDREDTHS) ? 2 : 1;
+        $('input[name="mincellvoltage"], input[name="maxcellvoltage"], input[name="warningcellvoltage"]')
+            .attr('step', cellVoltageDecimals === 2 ? '0.01' : '0.1');
+        $('input[name="mincellvoltage"]').val(BATTERY_CONFIG.vbatmincellvoltage.toFixed(cellVoltageDecimals));
+        $('input[name="maxcellvoltage"]').val(BATTERY_CONFIG.vbatmaxcellvoltage.toFixed(cellVoltageDecimals));
+        $('input[name="warningcellvoltage"]').val(BATTERY_CONFIG.vbatwarningcellvoltage.toFixed(cellVoltageDecimals));
         $('input[name="capacity"]').val(BATTERY_CONFIG.capacity);
 
         var haveFc = (CONFIG.boardType === 0 || CONFIG.boardType === 2);
@@ -383,7 +386,9 @@ TABS.power.initialize = function (callback) {
             if (BATTERY_CONFIG.voltageMeterSource === 1) {
                 var vbatcalibration = parseFloat($('input[name="vbatcalibration"]').val());
                 if (vbatcalibration !== 0) {
-                    var vbatnewscale = Math.round(VOLTAGE_METER_CONFIGS[0].vbatscale * (vbatcalibration / VOLTAGE_METERS[0].voltage));
+                    // The 0.01V battery state is finer than the 0.1V meter list.
+                    var measuredVoltage = semver.gte(CONFIG.apiVersion, API_VERSION_VBAT_HUNDREDTHS) ? BATTERY_STATE.voltage : VOLTAGE_METERS[0].voltage;
+                    var vbatnewscale = Math.round(VOLTAGE_METER_CONFIGS[0].vbatscale * (vbatcalibration / measuredVoltage));
                     if (vbatnewscale >= 10 && vbatnewscale <= 255) {
                         VOLTAGE_METER_CONFIGS[0].vbatscale = vbatnewscale;
                         vbatscalechanged = true;
