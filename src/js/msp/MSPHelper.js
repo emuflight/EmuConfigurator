@@ -1613,7 +1613,7 @@ MspHelper.prototype.crunch = function(code) {
             buffer.push8(RSSI_CONFIG.channel);
             break;
 
-        case MSPCodes.MSP_SET_BATTERY_CONFIG: {
+        case MSPCodes.MSP_SET_BATTERY_CONFIG:
             // The firmware rounds half up to 0.1V steps, so the 0.1V bytes match its own readback.
             var minCentivolts = Math.round(BATTERY_CONFIG.vbatmincellvoltage * 100);
             var maxCentivolts = Math.round(BATTERY_CONFIG.vbatmaxcellvoltage * 100);
@@ -1630,7 +1630,6 @@ MspHelper.prototype.crunch = function(code) {
                     .push16(warningCentivolts);
             }
             break;
-        }
 
         case MSPCodes.MSP_SET_VOLTAGE_METER_CONFIG:
             break;
