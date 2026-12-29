@@ -4,6 +4,11 @@ TABS.power = {
     supported: false,
 };
 
+// Firmware 1.55.5 and later rejects a battery capacity above 20000 mAh.
+TABS.power.capacityMax = function () {
+    return semver.gte(CONFIG.apiVersion, API_VERSION_VBAT_HUNDREDTHS) ? 20000 : 65535;
+};
+
 TABS.power.initialize = function (callback) {
     var self = this;
 
@@ -227,7 +232,7 @@ TABS.power.initialize = function (callback) {
         $('input[name="mincellvoltage"]').val(BATTERY_CONFIG.vbatmincellvoltage.toFixed(cellVoltageDecimals));
         $('input[name="maxcellvoltage"]').val(BATTERY_CONFIG.vbatmaxcellvoltage.toFixed(cellVoltageDecimals));
         $('input[name="warningcellvoltage"]').val(BATTERY_CONFIG.vbatwarningcellvoltage.toFixed(cellVoltageDecimals));
-        $('input[name="capacity"]').val(BATTERY_CONFIG.capacity);
+        $('input[name="capacity"]').attr('max', TABS.power.capacityMax()).val(BATTERY_CONFIG.capacity);
 
         var haveFc = (CONFIG.boardType === 0 || CONFIG.boardType === 2);
 
