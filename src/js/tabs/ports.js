@@ -123,7 +123,8 @@ TABS.ports.initialize = function (callback, scrollPosition) {
            9: 'UART10',
            20: 'USB VCP',
            30: 'SOFTSERIAL1',
-           31: 'SOFTSERIAL2'
+           31: 'SOFTSERIAL2',
+           40: 'LPUART1'
         };
 
         var gps_baudrate_e = $('select.gps_baudrate');
