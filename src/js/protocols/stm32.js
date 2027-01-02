@@ -862,7 +862,7 @@ STM32_protocol.prototype.upload_procedure = function (step) {
 
             // close connection
             if (serial.connectionId) {
-                serial.disconnect(self.cleanup);
+                serial.disconnect(function () { self.cleanup(); });
             } else {
                 self.cleanup();
             }
@@ -872,6 +872,8 @@ STM32_protocol.prototype.upload_procedure = function (step) {
 };
 
 STM32_protocol.prototype.cleanup = function () {
+    var self = this;
+
     PortUsage.reset();
 
     // unlocking connect button
