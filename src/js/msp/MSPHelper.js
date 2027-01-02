@@ -173,6 +173,9 @@ MspHelper.prototype.process_data = function(dataHandler) {
                 ANALOG.mAhdrawn = data.readU16();
                 ANALOG.rssi = data.readU16(); // 0-1023
                 ANALOG.amperage = data.read16() / 100; // A
+                if (semver.gte(CONFIG.apiVersion, API_VERSION_VBAT_HUNDREDTHS)) {
+                    ANALOG.voltage = data.readU16() / 100; // V, replaces the 0.1V byte read above
+                }
                 ANALOG.last_received_timestamp = Date.now();
                 break;
             case MSPCodes.MSP_VOLTAGE_METERS:
@@ -206,6 +209,10 @@ MspHelper.prototype.process_data = function(dataHandler) {
                 BATTERY_STATE.voltage = data.readU8() / 10.0; // V
                 BATTERY_STATE.mAhDrawn = data.readU16(); // mAh
                 BATTERY_STATE.amperage = data.readU16() / 100; // A
+                if (semver.gte(CONFIG.apiVersion, API_VERSION_VBAT_HUNDREDTHS)) {
+                    data.readU8(); // battery state
+                    BATTERY_STATE.voltage = data.readU16() / 100; // V, replaces the 0.1V byte read above
+                }
                 break;
 
             case MSPCodes.MSP_VOLTAGE_METER_CONFIG:
@@ -259,6 +266,11 @@ MspHelper.prototype.process_data = function(dataHandler) {
                 BATTERY_CONFIG.capacity = data.readU16();
                 BATTERY_CONFIG.voltageMeterSource = data.readU8();
                 BATTERY_CONFIG.currentMeterSource = data.readU8();
+                if (semver.gte(CONFIG.apiVersion, API_VERSION_VBAT_HUNDREDTHS)) {
+                    BATTERY_CONFIG.vbatmincellvoltage = data.readU16() / 100; // 1.00-5.00, replaces the 0.1V bytes read above
+                    BATTERY_CONFIG.vbatmaxcellvoltage = data.readU16() / 100;
+                    BATTERY_CONFIG.vbatwarningcellvoltage = data.readU16() / 100;
+                }
                 break;
             case MSPCodes.MSP_RC_TUNING:
                 //MSP 1.51
@@ -303,6 +315,9 @@ MspHelper.prototype.process_data = function(dataHandler) {
                             console.log("pull DAS " +  + RC_tuning.addRollToYawRc + " & " + RC_tuning.addYawToRollRc );
                         }
                         //end MSP 1.51
+                        if (semver.gte(CONFIG.apiVersion, API_VERSION_VBAT_HUNDREDTHS)) {
+                            RC_tuning.vbat_comp_ref_centivolts = data.readU16(); // 100-500, replaces the 0.1V byte read above
+                        }
                     }
                 }
 
@@ -1506,6 +1521,9 @@ MspHelper.prototype.crunch = function(code) {
                         console.log("push DAS " +  + RC_tuning.addRollToYawRc + " & " + RC_tuning.addYawToRollRc );
                     }
                     //end MSP 1.51
+                    if (semver.gte(CONFIG.apiVersion, API_VERSION_VBAT_HUNDREDTHS)) {
+                        buffer.push16(RC_tuning.vbat_comp_ref_centivolts);
+                    }
                 }
               }
             break;
@@ -1596,12 +1614,21 @@ MspHelper.prototype.crunch = function(code) {
             break;
 
         case MSPCodes.MSP_SET_BATTERY_CONFIG:
-            buffer.push8(Math.round(BATTERY_CONFIG.vbatmincellvoltage * 10))
-                .push8(Math.round(BATTERY_CONFIG.vbatmaxcellvoltage * 10))
-                .push8(Math.round(BATTERY_CONFIG.vbatwarningcellvoltage * 10))
+            // The firmware rounds half up to 0.1V steps, so the 0.1V bytes match its own readback.
+            var minCentivolts = Math.round(BATTERY_CONFIG.vbatmincellvoltage * 100);
+            var maxCentivolts = Math.round(BATTERY_CONFIG.vbatmaxcellvoltage * 100);
+            var warningCentivolts = Math.round(BATTERY_CONFIG.vbatwarningcellvoltage * 100);
+            buffer.push8(Math.floor((minCentivolts + 5) / 10))
+                .push8(Math.floor((maxCentivolts + 5) / 10))
+                .push8(Math.floor((warningCentivolts + 5) / 10))
                 .push16(BATTERY_CONFIG.capacity)
                 .push8(BATTERY_CONFIG.voltageMeterSource)
                 .push8(BATTERY_CONFIG.currentMeterSource);
+            if (semver.gte(CONFIG.apiVersion, API_VERSION_VBAT_HUNDREDTHS)) {
+                buffer.push16(minCentivolts)
+                    .push16(maxCentivolts)
+                    .push16(warningCentivolts);
+            }
             break;
 
         case MSPCodes.MSP_SET_VOLTAGE_METER_CONFIG:

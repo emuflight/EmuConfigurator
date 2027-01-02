@@ -3,6 +3,9 @@
 // First API version with the GPS data parity fields: DOP in MSP_RAW_GPS, home point once and Galileo in MSP_GPS_CONFIG, the beeper at bit 23.
 const API_VERSION_GPS_PARITY = "1.55.1";
 
+// First API version with 0.01V battery voltages: trailing 0.01V fields in MSP_ANALOG, MSP_BATTERY_STATE, MSP_BATTERY_CONFIG and MSP_RC_TUNING.
+const API_VERSION_VBAT_HUNDREDTHS = "1.55.5";
+
 //MSPCodes needs to be re-integrated inside MSP object
 var MSPCodes = {
     MSP_API_VERSION:                1,
